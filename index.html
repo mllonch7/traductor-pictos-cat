@@ -1,0 +1,3746 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Traductor a Pictogrames ARASAAC (Català)</title>
+  <style>
+    :root {
+      --primary: #1976d2;
+      --primary-hover: #1565c0;
+      --primary-light: #e3f2fd;
+      --accent: #2e7d32;
+      --danger: #d32f2f;
+      --bg: #f8fafd;
+      --card-bg: #ffffff;
+      --text: #212121;
+      --text-muted: #616161;
+      --border: #e0e0e0;
+      --radius: 12px;
+      --shadow: 0 4px 12px rgba(0,0,0,0.06);
+
+      /* Codi Fitzgerald CAA per a marcs */
+      --fitz-person: #ffeb3b;     /* Groc: Persones i pronoms */
+      --fitz-action: #4caf50;     /* Verd: Verbs i accions */
+      --fitz-noun: #ff9800;       /* Taronja: Noms i objectes */
+      --fitz-adjective: #2196f3;  /* Blau: Adjectius i estats */
+      --fitz-social: #e91e63;     /* Rosa/Lila: Social i cortesia */
+      --fitz-function: #9e9e9e;   /* Gris: Paraules funcionals */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* Capçalera docent */
+    header {
+      background: var(--card-bg);
+      padding: 18px 24px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-left: 6px solid var(--primary);
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Botons generals */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--primary-light);
+      color: var(--primary);
+      border-color: #bbdefb;
+    }
+    .btn-secondary:hover {
+      background-color: #d0e7fc;
+    }
+
+    .btn-voice {
+      background-color: #d32f2f;
+      color: white;
+      position: relative;
+    }
+    .btn-voice:hover {
+      background-color: #b71c1c;
+    }
+    .btn-voice.listening {
+      background-color: #ff1744;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 23, 68, 0.7); }
+      70% { box-shadow: 0 0 0 14px rgba(255, 23, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 23, 68, 0); }
+    }
+
+    /* Panell d'entrada */
+    .input-section {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .input-bar {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    .input-wrapper {
+      flex: 1;
+      min-width: 280px;
+      position: relative;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 1.1rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    /* Opcions docents */
+    .options-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .option-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    select {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: white;
+      font-size: 0.85rem;
+    }
+
+    /* Tira de pictogrames */
+    .strip-section {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .strip-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .strip-header h2 {
+      font-size: 1.2rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .strip-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pictogram-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-start;
+      min-height: 200px;
+      padding: 18px 14px;
+      background: #fafafa;
+      border: 2px dashed #cfd8dc;
+      border-radius: 12px;
+      user-select: none;
+    }
+
+    .pictogram-strip.empty {
+      justify-content: center;
+      align-items: center;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Targeta individual de pictograma */
+    .picto-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px;
+      width: 140px;
+      border: 4px solid transparent;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.2s;
+      position: relative;
+      cursor: grab;
+    }
+
+    .picto-card:hover {
+      box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+    }
+
+    .picto-card.dragging {
+      opacity: 0.35;
+      transform: scale(0.95);
+      cursor: grabbing;
+    }
+
+    .picto-card.drag-over {
+      border-left: 5px solid var(--primary) !important;
+      transform: translateX(4px);
+    }
+
+    /* Marcs segons Codi Fitzgerald CAA */
+    .picto-card.fitz-person { border-color: var(--fitz-person); }
+    .picto-card.fitz-action { border-color: var(--fitz-action); }
+    .picto-card.fitz-noun { border-color: var(--fitz-noun); }
+    .picto-card.fitz-adjective { border-color: var(--fitz-adjective); }
+    .picto-card.fitz-social { border-color: var(--fitz-social); }
+    .picto-card.fitz-function { border-color: var(--fitz-function); }
+
+    /* Barra d'eines integrada a la targeta */
+    .picto-tools {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .tool-group {
+      display: flex;
+      gap: 3px;
+    }
+
+    .tool-btn {
+      background: #f5f5f5;
+      border: 1px solid #dcdcdc;
+      border-radius: 4px;
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      cursor: pointer;
+      color: #424242;
+      transition: all 0.15s;
+    }
+
+    .tool-btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .tool-btn.btn-del:hover {
+      background: var(--danger);
+      color: white;
+      border-color: var(--danger);
+    }
+
+    .picto-img-wrapper {
+      width: 100%;
+      height: 105px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .picto-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .picto-loading {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      width: 100%;
+      padding: 30px;
+    }
+
+    .picto-fallback {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #90a4ae;
+      font-size: 0.75rem;
+      text-align: center;
+      height: 100%;
+    }
+
+    .picto-label {
+      margin-top: 6px;
+      font-weight: 700;
+      font-size: 1.02rem;
+      text-align: center;
+      width: 100%;
+      word-break: break-word;
+      color: #111;
+      padding: 2px 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s, outline 0.15s;
+    }
+
+    .picto-label:hover {
+      background: #eef4fb;
+      outline: 1.5px dashed var(--primary);
+    }
+
+    .picto-label-input {
+      width: 100%;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 3px 4px;
+      border-radius: 4px;
+      border: 2px solid var(--primary);
+      outline: none;
+      background: #ffffff;
+      box-shadow: 0 0 6px rgba(25, 118, 210, 0.3);
+    }
+
+    /* Mides configurables */
+    .strip-size-small .picto-card { width: 115px; }
+    .strip-size-small .picto-img-wrapper { height: 75px; }
+    .strip-size-small .picto-label { font-size: 0.85rem; }
+
+    .strip-size-large .picto-card { width: 175px; }
+    .strip-size-large .picto-img-wrapper { height: 140px; }
+    .strip-size-large .picto-label { font-size: 1.25rem; }
+
+    /* Tipografies configurables */
+    .font-uppercase .picto-label { text-transform: uppercase; }
+    .font-lowercase .picto-label { text-transform: lowercase; }
+
+    /* Modal d'alternatives ARASAAC */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      padding: 16px;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      background: white;
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 680px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+
+    /* Barra de desambiguació contextual */
+    .disambiguation-bar {
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .disambiguation-bar.active {
+      display: flex;
+    }
+
+    .disambig-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #b78103;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .disambig-options {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .disambig-btn {
+      background: white;
+      border: 1px solid #fbc02d;
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: #4e342e;
+    }
+
+    .disambig-btn:hover {
+      background: #fbc02d;
+      color: black;
+    }
+
+    .modal-search {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .alternatives-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .alt-item {
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .alt-item:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      transform: translateY(-2px);
+    }
+
+    .alt-item img {
+      width: 100%;
+      height: 80px;
+      object-fit: contain;
+    }
+
+    .alt-item span {
+      display: block;
+      font-size: 0.78rem;
+      margin-top: 4px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Estils del Creador de Pictos Personalitzats */
+    .custom-creator-layout {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .custom-creator-form {
+      flex: 1;
+      min-width: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .custom-creator-preview {
+      width: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      background: #fbfbfb;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .canvas-wrapper {
+      width: 180px;
+      height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    #pictoCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group input[type="text"],
+    .form-group select {
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .image-source-tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 2px solid #e0e0e0;
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .tab-content {
+      display: none;
+      padding-top: 10px;
+    }
+    .tab-content.active {
+      display: block;
+    }
+
+    .avatar-category-pills {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .cat-pill {
+      background: #f0f0f0;
+      border: 1px solid #d0d0d0;
+      border-radius: 16px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 600;
+      color: #444;
+      transition: all 0.15s;
+    }
+
+    .cat-pill:hover, .cat-pill.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .avatar-search-wrapper {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .avatar-search-wrapper input {
+      flex: 1;
+      padding: 7px 11px;
+      font-size: 0.9rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 6px;
+      max-height: 165px;
+      overflow-y: auto;
+      padding: 6px;
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+    }
+
+    .avatar-opt {
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: all 0.15s;
+      background: white;
+    }
+
+    .avatar-opt:hover, .avatar-opt.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      transform: scale(1.05);
+    }
+
+    .avatar-opt img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+
+    .avatar-opt span {
+      font-size: 0.7rem;
+      color: #555;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 68px;
+      text-align: center;
+    }
+
+    .upload-dropzone {
+      border: 2px dashed #90caf9;
+      background: #f3f8fd;
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .saved-pictos-section {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .saved-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .saved-header-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-clear-classroom {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--danger);
+      background: #ffebee;
+      border: 1px solid #ffcdd2;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-clear-classroom:hover:not(:disabled) {
+      background: #ffcdd2;
+      border-color: var(--danger);
+    }
+    .btn-clear-classroom:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .saved-pictos-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .saved-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f5f5f5;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .saved-chip:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .saved-chip img {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .chip-del {
+      font-size: 11px;
+      color: #888;
+      margin-left: 2px;
+    }
+    .chip-del:hover {
+      color: var(--danger);
+    }
+
+    /* Peu de pàgina i crèdits oficials ARASAAC */
+    footer {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 24px;
+      padding: 16px;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    footer a {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    /* Estils d'impressió escolar */
+    .print-header,
+    .print-footer {
+      display: none;
+    }
+
+    /* Estils d'impressió (Mode fitxes / tires de comunicació en format HORITZONTAL) */
+    @page {
+      size: landscape;
+      margin: 10mm 14mm 10mm 14mm;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: white !important;
+        color: #111 !important;
+        padding: 0 !important;
+        font-size: 11pt !important;
+      }
+
+      /* Ocultar controls no imprimibles */
+      header,
+      .input-section,
+      footer,
+      .strip-header,
+      .picto-tools,
+      .btn,
+      .modal-overlay {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .strip-section {
+        background: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      /* Capçalera docent d'impressió */
+      .print-header {
+        display: block !important;
+        border-bottom: 2px solid #1976d2 !important;
+        padding-bottom: 8px !important;
+        margin-bottom: 16px !important;
+      }
+
+      .print-header-row {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: flex-end !important;
+      }
+
+      .print-branding {
+        display: flex !important;
+        align-items: baseline !important;
+        gap: 8px !important;
+      }
+
+      .print-logo {
+        font-size: 13pt !important;
+        font-weight: 800 !important;
+        color: #1976d2 !important;
+      }
+
+      .print-title {
+        font-size: 11pt !important;
+        font-weight: 600 !important;
+        color: #555 !important;
+      }
+
+      .print-fields {
+        display: flex !important;
+        gap: 20px !important;
+        font-size: 10pt !important;
+        font-weight: 600 !important;
+        color: #333 !important;
+      }
+
+      .print-field {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+      }
+
+      .print-line {
+        border-bottom: 1.5px solid #555 !important;
+        height: 14px !important;
+      }
+
+      .print-phrase {
+        margin-top: 6px !important;
+        font-size: 11pt !important;
+        font-weight: 600 !important;
+        color: #2e7d32 !important;
+        background: #f1f8e9 !important;
+        padding: 4px 10px !important;
+        border-radius: 4px !important;
+        border-left: 3px solid #2e7d32 !important;
+      }
+
+      .print-phrase:empty {
+        display: none !important;
+      }
+
+      /* Tira de comunicació impresa */
+      .pictogram-strip {
+        border: none !important;
+        background: transparent !important;
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        gap: 12px !important;
+        padding: 4px 0 !important;
+        min-height: auto !important;
+      }
+
+      .pictogram-strip.empty {
+        display: none !important;
+      }
+
+      /* Targetes impreses */
+      .picto-card {
+        box-shadow: none !important;
+        background: white !important;
+        border-radius: 8px !important;
+        padding: 8px !important;
+        width: 135px !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        border: 3.5px solid #333 !important;
+        cursor: default !important;
+      }
+
+      /* Respectar marcs de color Fitzgerald en impressió */
+      .picto-card.fitz-person { border-color: #fbc02d !important; }
+      .picto-card.fitz-action { border-color: #388e3c !important; }
+      .picto-card.fitz-noun { border-color: #f57c00 !important; }
+      .picto-card.fitz-adjective { border-color: #1976d2 !important; }
+      .picto-card.fitz-social { border-color: #c2185b !important; }
+      .picto-card.fitz-function { border-color: #757575 !important; }
+
+      .picto-img-wrapper {
+        height: 95px !important;
+      }
+
+      .picto-img {
+        max-height: 90px !important;
+      }
+
+      .picto-label {
+        margin-top: 6px !important;
+        font-size: 11pt !important;
+        font-weight: 800 !important;
+        color: #000 !important;
+        border-top: 1px dashed #ccc !important;
+        padding-top: 4px !important;
+      }
+
+      /* Peu de pàgina imprès */
+      .print-footer {
+        display: block !important;
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        border-top: 1px solid #ccc !important;
+        padding-top: 4px !important;
+      }
+
+      .print-footer-content {
+        display: flex !important;
+        justify-content: space-between !important;
+        font-size: 7.5pt !important;
+        color: #666 !important;
+      }
+    }
+
+    /* Toast de notificació (per a copiar al porta-retalls) */
+    .toast-notification {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1e293b;
+      color: #ffffff;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast-notification.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .toast-notification.success {
+      background: #1b5e20;
+      border: 1px solid #4caf50;
+    }
+    .toast-notification.info {
+      background: #0d47a1;
+      border: 1px solid #42a5f5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Capçalera -->
+    <header>
+      <div>
+        <h1>🗣️ ➡️ 🖼️ Traductor a Pictogrames ARASAAC</h1>
+        <p>Eina docent per a la traducció de parla oral o text en <strong>català</strong> a pictogrames oficials d'ARASAAC.</p>
+      </div>
+      <div class="header-actions">
+        <button id="btnOpenCustomModal" class="btn btn-secondary" title="Dissenya el teu propi pictograma (per exemple, el teu nom o foto)">
+          🎨 Picto Propi (Nom)
+        </button>
+        <button id="btnOpenNewTab" class="btn btn-secondary" title="Obre en pantalla completa si està incrustat a Google Sites">
+          ↗️ Pantalla completa
+        </button>
+      </div>
+    </header>
+
+    <!-- Secció d'Entrada -->
+    <section class="input-section">
+      <div class="input-bar">
+        <div class="input-wrapper">
+          <input type="text" id="textInput" placeholder="Escriu o parla (ex: 'porta la motxilla', 'obre la porta', 'rentar-se les mans')..." autofocus>
+        </div>
+        <button id="btnVoice" class="btn btn-voice" title="Activa el micròfon per parlar en català">
+          <span id="voiceIcon">🎤</span> <span id="voiceText">Parlar</span>
+        </button>
+        <button id="btnTranslate" class="btn btn-primary">
+          🔍 Traduir
+        </button>
+        <button id="btnClear" class="btn btn-secondary" title="Netejar text">
+          🗑️
+        </button>
+      </div>
+
+      <!-- Opcions docents -->
+      <div class="options-bar">
+        <div class="option-group">
+          <label for="fontStyleSelect">Tipus de lletra:</label>
+          <select id="fontStyleSelect">
+            <option value="font-uppercase" selected>MAJÚSCULES (Lletra de pal)</option>
+            <option value="font-lowercase">minúscules (Lletra d'impremta)</option>
+          </select>
+        </div>
+
+        <div class="option-group">
+          <label for="sizeSelect">Mida:</label>
+          <select id="sizeSelect">
+            <option value="strip-size-medium" selected>Mitjana</option>
+            <option value="strip-size-small">Petita</option>
+            <option value="strip-size-large">Gran</option>
+          </select>
+        </div>
+
+        <div class="option-group">
+          <label>
+            <input type="checkbox" id="chkFitzgerald" checked>
+            Marcs de color (Codi Fitzgerald CAA)
+          </label>
+        </div>
+
+        <div class="option-group">
+          <label>
+            <input type="checkbox" id="chkKeyWordsOnly">
+            Mode telegràfic (només paraules clau)
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tira de comunicació de pictogrames -->
+    <section class="strip-section">
+      <!-- Capçalera d'impressió docent (Només visible en imprimir / PDF en Horitzontal) -->
+      <div class="print-header">
+        <div class="print-header-row">
+          <div class="print-branding">
+            <span class="print-logo">📋 ARASAAC CAA</span>
+            <span class="print-title">Tira de Comunicació</span>
+          </div>
+          <div class="print-fields">
+            <div class="print-field"><span>Alumne/a:</span> <div class="print-line" style="min-width: 180px;"></div></div>
+            <div class="print-field"><span>Data:</span> <div class="print-line" style="min-width: 90px;"></div></div>
+          </div>
+        </div>
+        <div id="printPhraseText" class="print-phrase"></div>
+      </div>
+
+      <div class="strip-header">
+        <h2>
+          <span>📋 Tira de Pictogrames</span>
+          <span id="pictoCount" style="font-size: 0.85rem; font-weight: normal; color: var(--text-muted);">(0 pictogrames)</span>
+        </h2>
+        <div class="strip-actions">
+          <button id="btnCopyStrip" class="btn btn-primary" title="Copiar tota la tira com a imatge per enganxar-la (Ctrl+V) a Word, Google Docs o fitxes">
+            📋 Copiar tira
+          </button>
+          <button id="btnDownloadStrip" class="btn btn-secondary" title="Descarregar la tira com a imatge PNG">
+            💾 Baixar PNG
+          </button>
+          <button id="btnSpeak" class="btn btn-secondary" title="Escoltar la frase en veu alta">
+            🔊 Escoltar
+          </button>
+          <button id="btnCustomPictoStrip" class="btn btn-secondary" title="Crear pictograma de nom o foto d'alumne">
+            🎨 Picto propi
+          </button>
+          <button id="btnAddManual" class="btn btn-secondary" title="Afegir un pictograma manualment">
+            ➕ Afegir pictograma
+          </button>
+          <button id="btnPrint" class="btn btn-secondary" title="Imprimir tira o fitxes en format horitzontal">
+            🖨️ Imprimir
+          </button>
+        </div>
+      </div>
+
+      <div id="pictogramStrip" class="pictogram-strip font-uppercase strip-size-medium empty">
+        Escriu una frase o prem el botó del micròfon per començar...
+      </div>
+
+      <!-- Peu d'impressió docent (Només visible en imprimir / PDF) -->
+      <div class="print-footer">
+        <div class="print-footer-content">
+          <span>Material educatiu amb pictogrames oficials d'<strong>ARASAAC</strong> (arasaac.org)</span>
+          <span>Autor dels símbols: <strong>Sergio Palao</strong> · Govern d'Aragó · Llicència CC (BY-NC-SA)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Peu oficial d'ARASAAC -->
+    <footer>
+      <p>
+        Els símbols pictogràfics utilitzats són propietat del <strong>Govern d'Aragó</strong> i han estat creats per 
+        <strong>Sergio Palao</strong> per a <strong>ARASAAC</strong> (<a href="https://arasaac.org" target="_blank" rel="noopener">arasaac.org</a>), 
+        que els distribueix sota llicència <em>Creative Commons BY-NC-SA</em>.
+      </p>
+      <p style="margin-top: 6px; font-size: 0.8rem; color: #888;">
+        Recurs educatiu obert per a la inclusió i la Comunicació Augmentativa i Alternativa (CAA) en català.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Modal per triar alternatives d'ARASAAC -->
+  <div id="alternativesModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">Tria un pictograma oficial d'ARASAAC</h3>
+        <button id="btnCloseModal" class="btn btn-secondary" style="padding: 4px 10px;">✕</button>
+      </div>
+
+      <!-- Caixa de suggeriment per a homònims -->
+      <div id="modalDisambiguation" class="disambiguation-bar">
+        <div class="disambig-title">💡 Aquest mot té diversos significats. Quin vols representar?</div>
+        <div id="disambigButtons" class="disambig-options"></div>
+      </div>
+
+      <!-- Camp per personalitzar el text de la targeta -->
+      <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px; background: #f0f7ff; padding: 8px 12px; border-radius: 8px; border: 1px solid #c2e0ff;">
+        <label for="modalLabelInput" style="font-size: 0.88rem; font-weight: 600; color: #1565c0; white-space: nowrap;">✏️ Text de la targeta:</label>
+        <input type="text" id="modalLabelInput" style="flex: 1; padding: 6px 10px; font-size: 0.95rem; font-weight: bold; border-radius: 6px; border: 1px solid #90caf9;" placeholder="Text que es mostrarà a sota (ex: desitjo, vull...)">
+      </div>
+
+      <div class="modal-search">
+        <input type="text" id="modalSearchInput" placeholder="Cerca al catàleg d'ARASAAC...">
+        <button id="btnModalSearch" class="btn btn-primary">Cercar</button>
+      </div>
+      <div id="modalLoading" style="display: none; text-align: center; padding: 20px; color: var(--text-muted);">
+        Cercant pictogrames oficials a ARASAAC...
+      </div>
+      <div id="alternativesGrid" class="alternatives-grid"></div>
+    </div>
+  </div>
+
+  <!-- Modal Creador de Pictos Personalitzats (Noms, Dibuixos i Imatges) -->
+  <div id="customPictoModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 760px;">
+      <div class="modal-header">
+        <h3>🎨 Creador de Pictogrames Personalitzats (Noms, Dibuixos i Imatges)</h3>
+        <button id="btnCloseCustomModal" class="btn btn-secondary" style="padding: 4px 10px;">✕</button>
+      </div>
+
+      <div class="custom-creator-layout">
+        <!-- Columna de configuració -->
+        <div class="custom-creator-form">
+          <div class="form-group">
+            <label for="customPictoName"><strong>Nom de l'alumne/a o text del pictograma:</strong></label>
+            <input type="text" id="customPictoName" placeholder="Ex: PAU, JÚLIA, MESTRE JORDI..." value="PAU">
+          </div>
+
+          <div class="form-group">
+            <label><strong>Imatge central:</strong></label>
+            <div class="image-source-tabs">
+              <button type="button" class="tab-btn active" data-tab="tab-avatar">👦 Avatars ARASAAC</button>
+              <button type="button" class="tab-btn" data-tab="tab-upload">🖼️ Pujar Imatge / Dibuix</button>
+              <button type="button" class="tab-btn" data-tab="tab-initial">🅰️ Lletra inicial</button>
+            </div>
+
+            <!-- Tab 1: Avatars ARASAAC oficials -->
+            <div id="tab-avatar" class="tab-content active">
+              <div class="avatar-category-pills">
+                <button type="button" class="cat-pill active" data-query="nen">👦 Nens</button>
+                <button type="button" class="cat-pill" data-query="nena">👧 Nenes</button>
+                <button type="button" class="cat-pill" data-query="cara">😊 Cares</button>
+                <button type="button" class="cat-pill" data-query="mestre">🧑‍🏫 Mestres</button>
+                <button type="button" class="cat-pill" data-query="esport">⚽ Esports / Aficions</button>
+              </div>
+
+              <div class="avatar-search-wrapper">
+                <input type="text" id="avatarSearchInput" placeholder="Cerca personatge a ARASAAC (ex: nen, nena, cara, ulleres, esport...)" value="nen">
+                <button type="button" id="btnSearchAvatar" class="btn btn-primary" style="padding: 6px 14px;">Cercar</button>
+              </div>
+
+              <div id="avatarLoading" style="display: none; font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 10px;">
+                Cercant pictogrames a ARASAAC...
+              </div>
+
+              <div class="avatar-grid" id="avatarPickerGrid">
+                <!-- S'omplirà dinàmicament des de l'API d'ARASAAC -->
+              </div>
+            </div>
+
+            <!-- Tab 2: Pujar Imatge o Dibuix -->
+            <div id="tab-upload" class="tab-content">
+              <div class="upload-dropzone" id="uploadDropzone">
+                <input type="file" id="customPhotoInput" accept="image/*" style="display: none;">
+                <button type="button" class="btn btn-secondary" id="btnTriggerUpload">📁 Tria una imatge o dibuix</button>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 6px;">Pots pujar dibuixos (fets a mà escanejats o digitals), fotos de l'alumne, de l'aula o de qualsevol objecte.</p>
+              </div>
+            </div>
+
+            <!-- Tab 3: Inicial -->
+            <div id="tab-initial" class="tab-content">
+              <p style="font-size: 0.85rem; color: var(--text-muted); padding: 8px 0;">Crea un pictograma centrat amb la lletra inicial estilitzada de l'infant.</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="customBorderColor"><strong>Color del marc (Codi Fitzgerald CAA):</strong></label>
+            <select id="customBorderColor">
+              <option value="#ffeb3b" selected>🟡 Groc (Persones / Alumnes / Noms)</option>
+              <option value="#4caf50">🟢 Verd (Accions / Verbs)</option>
+              <option value="#ff9800">🟠 Taronja (Objectes / Espais de l'escola)</option>
+              <option value="#2196f3">🔵 Blau (Estats / Adjectius)</option>
+              <option value="#e91e63">🟣 Rosa (Social / Cortesia)</option>
+              <option value="#9e9e9e">⚪ Blanc / Gris (Altres)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="customFontCase"><strong>Tipus de lletra:</strong></label>
+            <select id="customFontCase">
+              <option value="uppercase" selected>MAJÚSCULES (Lletra de pal)</option>
+              <option value="lowercase">minúscules (Lletra d'impremta)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Columna de vista prèvia en viu -->
+        <div class="custom-creator-preview">
+          <div style="font-size: 0.9rem; font-weight: bold; color: var(--text);">Vista prèvia:</div>
+          <div class="canvas-wrapper">
+            <canvas id="pictoCanvas" width="300" height="300"></canvas>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+            <button id="btnAddToStrip" class="btn btn-primary" style="width: 100%; justify-content: center;">
+              ➕ Afegir a la tira
+            </button>
+            <button id="btnDownloadPng" class="btn btn-secondary" style="width: 100%; justify-content: center;">
+              💾 Descarregar PNG
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Galeria d'alumnes desats a l'aula (localStorage) -->
+      <div class="saved-pictos-section">
+        <div class="saved-header">
+          <div class="saved-header-info">
+            <strong>🎒 Alumnes / Pictos guardats a l'aula:</strong>
+            <span id="savedCount" style="font-size: 0.8rem; color: var(--text-muted);">(0 guardats)</span>
+          </div>
+          <button type="button" id="btnClearClassroomData" class="btn-clear-classroom" title="Esborra totes les fotos i pictos guardats en aquest ordinador/navegador">
+            🗑️ Esborrar dades de l'aula
+          </button>
+        </div>
+        <div id="savedPictosList" class="saved-pictos-list">
+          <span style="font-size: 0.8rem; color: #999;">Encara no hi ha pictos guardats. En crear un nom, es desarà aquí automàticament!</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Motor lingüístic i lògica d'aplicació -->
+  <script>
+    /* =========================================================================
+       1. MOTOR LINGÜÍSTIC DE CATALÀ AMB DESAMBIGUACIÓ CONTEXTUAL (NLP & CAA)
+       ========================================================================= */
+    const CatalanNLP = (() => {
+      // Expressions compostes (ordenades de més llarga a més curta per evitar solapaments)
+      const COMPOUND_EXPRESSIONS = [
+        // Conducta, convivència i relacions a l'aula (CAA)
+        { phrase: 'donis empentes', search: 'empènyer', fallbackEs: 'empujar', label: 'donis empentes', category: 'action' },
+        { phrase: 'donguis empentes', search: 'empènyer', fallbackEs: 'empujar', label: 'donguis empentes', category: 'action' },
+        { phrase: 'donar empentes', search: 'empènyer', fallbackEs: 'empujar', label: 'donar empentes', category: 'action' },
+        { phrase: 'fer empentes', search: 'empènyer', fallbackEs: 'empujar', label: 'fer empentes', category: 'action' },
+        { phrase: 'm\'empenyis', search: 'empènyer', fallbackEs: 'empujar', label: 'm\'empenyis', category: 'action' },
+        { phrase: 'm\'empentis', search: 'empènyer', fallbackEs: 'empujar', label: 'm\'empentis', category: 'action' },
+        { phrase: 'no m\'agrada', search: 'no agradar', fallbackEs: 'no gustar', label: 'no m\'agrada', category: 'adjective' },
+        { phrase: 'no vull', search: 'no voler', fallbackEs: 'no querer', label: 'no vull', category: 'action' },
+        { phrase: 'donar cops', search: 'pegar', fallbackEs: 'pegar', label: 'pegar', category: 'action' },
+        { phrase: 'pegar cops', search: 'pegar', fallbackEs: 'pegar', label: 'pegar', category: 'action' },
+        { phrase: 'donar patades', search: 'puntada de peu', fallbackEs: 'patada', label: 'patada', category: 'action' },
+        { phrase: 'estirar els cabells', search: 'estirar els cabells', fallbackEs: 'tirar del pelo', label: 'estirar cabells', category: 'action' },
+        { phrase: 'treure la llengua', search: 'treure la llengua', fallbackEs: 'sacar la lengua', label: 'treure la llengua', category: 'social' },
+        { phrase: 'fer pessigolles', search: 'pessigolles', fallbackEs: 'cosquillas', label: 'pessigolles', category: 'action' },
+        { phrase: 'fer una abraçada', search: 'abraçada', fallbackEs: 'abrazo', label: 'abraçada', category: 'social' },
+        { phrase: 'fer un petó', search: 'petó', fallbackEs: 'beso', label: 'petó', category: 'social' },
+        { phrase: 'fer mal', search: 'mal', fallbackEs: 'dolor', label: 'fer mal', category: 'adjective' },
+
+        // Rutines i higiene
+        { phrase: 'rentar-se les mans', search: 'rentar-se les mans', label: 'rentar-se les mans', category: 'action' },
+        { phrase: 'rentar les mans', search: 'rentar-se les mans', label: 'rentar les mans', category: 'action' },
+        { phrase: 'rentar-se les dents', search: 'rentar-se les dents', label: 'rentar-se les dents', category: 'action' },
+        { phrase: 'rentar les dents', search: 'rentar-se les dents', label: 'rentar les dents', category: 'action' },
+        { phrase: 'fer pipi', search: 'orinar', fallbackEs: 'hacer pis', label: 'fer pipi', category: 'action' },
+        { phrase: 'fer caca', search: 'defecar', fallbackEs: 'hacer caca', label: 'fer caca', category: 'action' },
+        { phrase: 'anar al lavabo', search: 'lavabo', fallbackEs: 'baño', label: 'anar al lavabo', category: 'noun' },
+        { phrase: 'anar al pati', search: 'pati', fallbackEs: 'patio', label: 'anar al pati', category: 'noun' },
+        { phrase: 'hora del pati', search: 'pati', fallbackEs: 'patio', label: 'hora del pati', category: 'noun' },
+        { phrase: 'educació física', search: 'educació física', fallbackEs: 'educación física', label: 'educació física', category: 'noun' },
+
+        // Salut i emocions
+        { phrase: 'mal de cap', search: 'mal de cap', fallbackEs: 'dolor de cabeza', label: 'mal de cap', category: 'adjective' },
+        { phrase: 'mal de panxa', search: 'mal de panxa', fallbackEs: 'dolor de barriga', label: 'mal de panxa', category: 'adjective' },
+
+        // Cortesia i comunicació
+        { phrase: 'si us plau', search: 'si us plau', fallbackEs: 'por favor', label: 'si us plau', category: 'social' },
+        { phrase: 'per favor', search: 'per favor', fallbackEs: 'por favor', label: 'per favor', category: 'social' },
+        { phrase: 'bon dia', search: 'bon dia', fallbackEs: 'buenos días', label: 'bon dia', category: 'social' },
+        { phrase: 'bona tarda', search: 'bona tarda', fallbackEs: 'buenas tardes', label: 'bona tarda', category: 'social' },
+        { phrase: 'bona nit', search: 'bona nit', fallbackEs: 'buenas noches', label: 'bona nit', category: 'social' },
+        { phrase: 'fins demà', search: 'adéu', fallbackEs: 'adiós', label: 'fins demà', category: 'social' },
+        { phrase: 'moltes gràcies', search: 'gràcies', fallbackEs: 'gracias', label: 'moltes gràcies', category: 'social' }
+      ];
+
+      // Homònims catalans freqüents: verb vs nom vs adjectiu
+      const HOMONYMS = {
+        'porta': {
+          noun: { search: 'porta', label: 'porta', category: 'noun', desc: '🚪 Porta (objecte)' },
+          verb: { search: 'portar', label: 'portar', category: 'action', desc: '📦 Portar (acció / dur)' }
+        },
+        'portes': {
+          noun: { search: 'porta', label: 'portes', category: 'noun', desc: '🚪 Portes (objecte)' },
+          verb: { search: 'portar', label: 'portar', category: 'action', desc: '📦 Portar (tu portes)' }
+        },
+        'pesca': {
+          noun: { search: 'pesca', label: 'pesca', category: 'noun', desc: '🎣 Pesca (activitat)' },
+          verb: { search: 'pescar', label: 'pescar', category: 'action', desc: '🐟 Pescar (acció)' }
+        },
+        'cau': {
+          noun: { search: 'cau', label: 'cau', category: 'noun', desc: '🕳️ Cau (lloc / refugi)' },
+          verb: { search: 'caure', label: 'caure', category: 'action', desc: '💥 Caure (acció)' }
+        },
+        'riu': {
+          noun: { search: 'riu', label: 'riu', category: 'noun', desc: '🏞️ Riu (aigua / natura)' },
+          verb: { search: 'riure', label: 'riure', category: 'action', desc: '😄 Riure (acció / alegria)' }
+        },
+        'planta': {
+          noun: { search: 'planta', label: 'planta', category: 'noun', desc: '🌱 Planta (vegetal)' },
+          verb: { search: 'plantar', label: 'plantar', category: 'action', desc: '🪴 Plantar (acció)' }
+        },
+        'cura': {
+          noun: { search: 'cura', label: 'cura', category: 'noun', desc: '🩹 Cura (atenció)' },
+          verb: { search: 'curar', label: 'curar', category: 'action', desc: '🩺 Curar (acció de salut)' }
+        },
+        'ball': {
+          noun: { search: 'ball', label: 'ball', category: 'noun', desc: '💃 Ball (dansa)' },
+          verb: { search: 'ballar', label: 'ballar', category: 'action', desc: '🕺 Ballar (acció)' }
+        },
+        'balla': {
+          noun: { search: 'ball', label: 'ball', category: 'noun', desc: '💃 Ball (dansa)' },
+          verb: { search: 'ballar', label: 'ballar', category: 'action', desc: '🕺 Ballar (acció)' }
+        },
+        'para': {
+          noun: { search: 'pare', fallbackEs: 'padre', label: 'pare', category: 'person', desc: '👨 Pare / Papa' },
+          verb: { search: 'parar', label: 'parar', category: 'action', desc: '🛑 Parar (stop / aturar)' }
+        },
+        'son': {
+          noun: { search: 'son', label: 'son', category: 'adjective', desc: '😴 Son (tenir son)' },
+          verb: { search: 'ser', label: 'són', category: 'action', desc: '✨ Són (verb ser)' }
+        },
+        'casa': {
+          noun: { search: 'casa', label: 'casa', category: 'noun', desc: '🏠 Casa (edifici / llar)' },
+          verb: { search: 'casar', label: 'casar-se', category: 'action', desc: '💍 Casar-se (acció)' }
+        },
+        'sol': {
+          noun: { search: 'sol', label: 'sol', category: 'noun', desc: '☀️ Sol (astre / cel)' },
+          adjective: { search: 'sol', label: 'sol', category: 'adjective', desc: '🧍 Sol (sense ningú)' }
+        },
+        'cap': {
+          noun: { search: 'cap', label: 'cap', category: 'noun', desc: '👤 Cap (part del cos)' },
+          function: { search: 'cap', label: 'cap a', category: 'function', desc: '➡️ Cap a (direcció)' }
+        },
+        'joc': {
+          noun: { search: 'joc', label: 'joc', category: 'noun', desc: '🎲 Joc (joguina / activitat)' },
+          verb: { search: 'jugar', label: 'jugar', category: 'action', desc: '⚽ Jugar (acció)' }
+        },
+        'banc': {
+          noun: { search: 'banc per asseure\'s', fallbackEs: 'banco de sentarse', label: 'banc', category: 'noun', desc: '🪑 Banc per seure' }
+        },
+        'fes': {
+          verb: { search: 'fer', fallbackEs: 'hacer', label: 'fes', category: 'action', desc: '✏️ Fer (verb fer / acció escolar)' },
+          noun: { search: 'barret fez', fallbackEs: 'gorro fez', label: 'fes', category: 'noun', desc: '🎩 Fes (barret vermell)' }
+        },
+        'feu': {
+          verb: { search: 'fer', fallbackEs: 'hacer', label: 'feu', category: 'action', desc: '✏️ Fer (vosaltres feu)' }
+        },
+        'seu': {
+          adjective: { search: 'seu', fallbackEs: 'su', label: 'seu', category: 'adjective', desc: '👉 Seu (adjectiu possessiu: d\'ell / d\'ella)' },
+          verb: { search: 'seure', fallbackEs: 'sentarse', label: 'seu', category: 'action', desc: '🪑 Seu (verb seure / asseure\'s)' },
+          noun: { search: 'seu catedral', fallbackEs: 'sede', label: 'seu', category: 'noun', desc: '🏛️ Seu (catedral o seu)' }
+        },
+        'seus': {
+          adjective: { search: 'seus', fallbackEs: 'sus', label: 'seus', category: 'adjective', desc: '👉 Seus (adjectiu possessiu: d\'ells / d\'elles)' },
+          verb: { search: 'seure', fallbackEs: 'sentarse', label: 'seus', category: 'action', desc: '🪑 Seus (verb seure / asseure\'s)' }
+        },
+        'creu': {
+          noun: { search: 'creu', fallbackEs: 'cruz', label: 'creu', category: 'noun', desc: '❌ Creu (marca o símbol)' },
+          verb: { search: 'creure', fallbackEs: 'creer', label: 'creu', category: 'action', desc: '💭 Creure (verb creure)' }
+        },
+        'pinta': {
+          verb: { search: 'pintar', fallbackEs: 'colorear', label: 'pinta', category: 'action', desc: '🎨 Pinta (verb pintar / acolorir)' },
+          noun: { search: 'pinta', fallbackEs: 'peine', label: 'pinta', category: 'noun', desc: '🪮 Pinta (de pentinar els cabells)' }
+        }
+      };
+
+      // Categories gramaticals per a l'anàlisi contextual
+      const DETERMINERS = new Set([
+        'el', 'la', 'els', 'les', 'un', 'una', 'uns', 'unes',
+        'aquest', 'aquesta', 'aquests', 'aquestes', 'aquell', 'aquella', 'aquells', 'aquelles',
+        'meu', 'meva', 'meus', 'meves', 'teu', 'teva', 'teus', 'teves',
+        'nostre', 'nostra', 'nostres', 'vostre', 'vostra', 'vostres',
+        'seu', 'seva', 'seus', 'seves', 'al', 'del', 'pel'
+      ]);
+
+      const PRONOUNS = new Set([
+        'jo', 'tu', 'ell', 'ella', 'nosaltres', 'vosaltres', 'ells', 'elles',
+        'vostè', 'vostès', 'em', 'et', 'es', 'ens', 'us', 'qui', 'hom'
+      ]);
+
+      const AUXILIARIES = new Set([
+        'vaig', 'vas', 'va', 'anem', 'aneu', 'van',
+        'vull', 'vols', 'vol', 'volem', 'voleu', 'volen',
+        'puc', 'pots', 'pot', 'podem', 'podeu', 'poden',
+        'ha', 'han', 'he', 'hem', 'has', 'heu'
+      ]);
+
+      // Verbs conjugats en català -> Lema
+      const VERB_LEMMAS = {
+        'vull': 'voler', 'vols': 'voler', 'vol': 'voler', 'volem': 'voler', 'voleu': 'voler', 'volen': 'voler', 'volia': 'voler',
+        'tinc': 'tenir', 'tens': 'tenir', 'té': 'tenir', 'tenim': 'tenir', 'teniu': 'tenir', 'tenen': 'tenir', 'tenia': 'tenir',
+        'vaig': 'anar', 'vas': 'anar', 'va': 'anar', 'anem': 'anar', 'aneu': 'anar', 'van': 'anar', 'anava': 'anar',
+        'menjo': 'menjar', 'menges': 'menjar', 'menja': 'menjar', 'mengem': 'menjar', 'mengeu': 'menjar', 'mengen': 'menjar',
+        'bec': 'beure', 'beus': 'beure', 'beu': 'beure', 'bevem': 'beure', 'beveu': 'beure', 'beuen': 'beure',
+        'jugo': 'jugar', 'jugues': 'jugar', 'juga': 'jugar', 'juguem': 'jugar', 'jugueu': 'jugar', 'juguen': 'jugar',
+        'dormo': 'dormir', 'dorms': 'dormir', 'dorm': 'dormir', 'dormim': 'dormir', 'dormiu': 'dormir', 'dormen': 'dormir',
+        'estic': 'estar', 'estàs': 'estar', 'està': 'estar', 'estem': 'estar', 'esteu': 'estar', 'estan': 'estar',
+        'soc': 'ser', 'ets': 'ser', 'és': 'ser', 'som': 'ser', 'sou': 'ser',
+        'ajudo': 'ajudar', 'ajudes': 'ajudar', 'ajuda': 'ajudar', 'ajudem': 'ajudar', 'ajudeu': 'ajudar', 'ajuden': 'ajudar',
+        'faig': 'fer', 'fas': 'fer', 'fa': 'fer', 'fem': 'fer', 'feu': 'fer', 'fan': 'fer', 'fes': 'fer', 'fent': 'fer', 'fet': 'fer', 'feta': 'fer',
+        'encercla': 'encerclar', 'encercleu': 'encerclar', 'encerclar': 'encerclar',
+        'rodeja': 'rodejar', 'rodegeu': 'rodejar', 'rodejar': 'rodejar',
+        'envolta': 'envoltar', 'envolteu': 'envoltar', 'envoltar': 'envoltar',
+        'tatxa': 'tatxar', 'tatxeu': 'tatxar', 'tatxar': 'tatxar',
+        'ratlla': 'ratllar', 'ratlleu': 'ratllar', 'ratllar': 'ratllar',
+        'marca': 'marcar', 'marqueu': 'marcar', 'marcar': 'marcar',
+        'uneix': 'unir', 'uniu': 'unir', 'unir': 'unir',
+        'connecta': 'connectar', 'connecteu': 'connectar', 'connectar': 'connectar',
+        'junta': 'juntar', 'junteu': 'juntar', 'juntar': 'juntar',
+        'relaciona': 'relacionar', 'relacioneu': 'relacionar', 'relacionar': 'relacionar',
+        'compta': 'comptar', 'compteu': 'comptar', 'comptar': 'comptar',
+        'calcula': 'calcular', 'calculeu': 'calcular', 'calcular': 'calcular',
+        'suma': 'sumar', 'sumeu': 'sumar', 'sumar': 'sumar',
+        'resta': 'restar', 'resteu': 'restar', 'restar': 'restar',
+        'omple': 'omplir', 'ompliu': 'omplir', 'omplir': 'omplir',
+        'emplena': 'emplenar', 'empleneu': 'emplenar', 'emplenar': 'emplenar',
+        'completa': 'completar', 'completeu': 'completar', 'completar': 'completar',
+        'ordena': 'ordenar', 'ordeneu': 'ordenar', 'ordenar': 'ordenar',
+        'classifica': 'classificar', 'classifiqueu': 'classificar', 'classificar': 'classificar',
+        'subratlla': 'subratllar', 'subratlleu': 'subratllar', 'subratllar': 'subratllar',
+        'tria': 'triar', 'trieu': 'triar', 'triar': 'triar',
+        'selecciona': 'seleccionar', 'seleccioneu': 'seleccionar', 'seleccionar': 'seleccionar',
+        'escull': 'escollir', 'escolliu': 'escollir', 'escollir': 'escollir',
+        'observa': 'observar', 'observeu': 'observar', 'observar': 'observar',
+        'respon': 'respondre', 'respondeu': 'respondre', 'respondre': 'respondre',
+        'contesta': 'contestar', 'contesteu': 'contestar', 'contestar': 'contestar',
+        'pregunta': 'preguntar', 'pregunteu': 'preguntar', 'preguntar': 'preguntar',
+        'troba': 'trobar', 'trobeu': 'trobar', 'trobar': 'trobar',
+        'busca': 'cercar', 'busqueu': 'cercar', 'buscar': 'cercar',
+        'cerca': 'cercar', 'cerqueu': 'cercar', 'cercar': 'cercar',
+        'copia': 'copiar', 'copieu': 'copiar', 'copiar': 'copiar',
+        'repassa': 'repassar', 'repasseu': 'repassar', 'repassar': 'repassar',
+        'pica': 'picar', 'piqueu': 'picar',
+        'canta': 'cantar', 'canteu': 'cantar', 'cantar': 'cantar',
+        'guarda': 'guardar', 'guardeu': 'guardar', 'guardar': 'guardar',
+        'recull': 'recollir', 'recolliu': 'recollir', 'recollir': 'recollir',
+        'compartir': 'compartir', 'comparteix': 'compartir', 'compartiu': 'compartir',
+        'pensa': 'pensar', 'penseu': 'pensar', 'pensar': 'pensar',
+        'aprèn': 'aprendre', 'apreneu': 'aprendre', 'aprendre': 'aprendre',
+        'explica': 'explicar', 'expliqueu': 'explicar', 'explicar': 'explicar',
+        'endevina': 'endevinar', 'endevineu': 'endevinar', 'endevinar': 'endevinar',
+        'modela': 'modelar', 'modeleu': 'modelar', 'modelar': 'modelar',
+        'construeix': 'construir', 'construïu': 'construir', 'construir': 'construir',
+        'munta': 'muntar', 'munteu': 'muntar', 'muntar': 'muntar',
+        'plega': 'plegar', 'plegueu': 'plegar', 'plegar': 'plegar',
+        'doblega': 'doblegar', 'doblegueu': 'doblegar', 'doblegar': 'doblegar',
+        'toca': 'tocar', 'toqueu': 'tocar', 'tocar': 'tocar',
+        'olora': 'olorar', 'oloreu': 'olorar', 'olorar': 'olorar',
+        'tasta': 'tastar', 'tasteu': 'tastar', 'tastar': 'tastar',
+        'ves': 'anar', 'aneu': 'anar', 'vine': 'venir', 'veniu': 'venir',
+        'calla': 'callar', 'calleu': 'callar', 'callar': 'callar',
+        'veig': 'veure', 'veus': 'veure', 'veu': 'veure', 'veiem': 'veure', 'veieu': 'veure', 'veuen': 'veure',
+        'miro': 'mirar', 'mires': 'mirar', 'mira': 'mirar', 'mirem': 'mirar', 'mireu': 'mirar', 'miren': 'mirar',
+        'escolto': 'escoltar', 'escoltes': 'escoltar', 'escolta': 'escoltar', 'escoltem': 'escoltar', 'escolten': 'escoltar',
+        'parlo': 'parlar', 'parles': 'parlar', 'parla': 'parlar', 'parlem': 'parlar', 'parlen': 'parlar',
+        'llegeixo': 'llegir', 'llegeixes': 'llegir', 'llegeix': 'llegir', 'llegim': 'llegir', 'llegeixen': 'llegir',
+        'escric': 'escriure', 'escrius': 'escriure', 'escriu': 'escriure', 'escrivim': 'escriure', 'escriuen': 'escriure',
+        'dibuixo': 'dibuixar', 'dibuixes': 'dibuixar', 'dibuixa': 'dibuixar', 'dibuixem': 'dibuixar', 'dibuixen': 'dibuixar',
+        'pinto': 'pintar', 'pintes': 'pintar', 'pinta': 'pintar', 'pintem': 'pintar', 'pinten': 'pintar',
+        'retallo': 'retallar', 'retalles': 'retallar', 'retalla': 'retallar', 'retallem': 'retallar', 'retallen': 'retallar',
+        'enganxo': 'enganxar', 'enganxes': 'enganxar', 'enganxa': 'enganxar', 'enganxem': 'enganxar', 'enganxen': 'enganxar',
+        'poso': 'posar', 'poses': 'posar', 'posa': 'posar', 'posem': 'posar', 'posen': 'posar',
+        'trec': 'treure', 'treus': 'treure', 'treu': 'treure', 'traiem': 'treure', 'treuen': 'treure',
+        'sec': 'seure', 'seiem': 'seure', 'seuen': 'seure',
+        'aixeco': 'aixecar', 'aixeques': 'aixecar', 'aixeca': 'aixecar', 'aixequem': 'aixecar',
+        'obro': 'obrir', 'obres': 'obrir', 'obre': 'obrir', 'obrim': 'obrir', 'obren': 'obrir',
+        'tanco': 'tancar', 'tanques': 'tancar', 'tanca': 'tancar', 'tanquem': 'tancar', 'tanquen': 'tancar',
+        'rento': 'rentar', 'rentes': 'rentar', 'renta': 'rentar', 'rentem': 'rentar', 'renten': 'rentar',
+        'corro': 'córrer', 'corres': 'córrer', 'corre': 'córrer', 'correm': 'córrer', 'corren': 'córrer',
+        'salto': 'saltar', 'saltes': 'saltar', 'salta': 'saltar', 'saltem': 'saltar', 'salten': 'saltar',
+        'espero': 'esperar', 'esperes': 'esperar', 'espera': 'esperar', 'esperem': 'esperar',
+        'paro': 'parar', 'pares': 'parar', 'parem': 'parar'
+      };
+
+      // Mapeig docent i paraules escolars clau
+      const SPECIAL_TERMS = {
+        // Possessius clau
+        'seu': { search: 'seu', fallbackEs: 'su', category: 'adjective' },
+        'seus': { search: 'seus', fallbackEs: 'sus', category: 'adjective' },
+        'seva': { search: 'seva', fallbackEs: 'su', category: 'adjective' },
+        'seves': { search: 'seves', fallbackEs: 'sus', category: 'adjective' },
+        'teu': { search: 'teu', fallbackEs: 'tu', category: 'adjective' },
+        'teus': { search: 'teus', fallbackEs: 'tus', category: 'adjective' },
+        'teva': { search: 'teva', fallbackEs: 'tu', category: 'adjective' },
+        'teves': { search: 'teves', fallbackEs: 'tus', category: 'adjective' },
+        'meu': { search: 'meu', fallbackEs: 'mi', category: 'adjective' },
+        'meus': { search: 'meus', fallbackEs: 'mis', category: 'adjective' },
+        'meva': { search: 'meva', fallbackEs: 'mi', category: 'adjective' },
+        'meves': { search: 'meves', fallbackEs: 'mis', category: 'adjective' },
+
+        // Fer i accions d'enunciats i tasques escolars
+        'fer': { search: 'fer', fallbackEs: 'hacer', category: 'action' },
+        'fes': { search: 'fer', fallbackEs: 'hacer', category: 'action' },
+        'feu': { search: 'fer', fallbackEs: 'hacer', category: 'action' },
+        'encerclar': { search: 'encerclar', fallbackEs: 'rodear', category: 'action' },
+        'encercla': { search: 'encerclar', fallbackEs: 'rodear', category: 'action' },
+        'encercleu': { search: 'encerclar', fallbackEs: 'rodear', category: 'action' },
+        'rodejar': { search: 'rodear', fallbackEs: 'rodear', category: 'action' },
+        'rodeja': { search: 'rodear', fallbackEs: 'rodear', category: 'action' },
+        'tatxar': { search: 'ratllar', fallbackEs: 'tachar', category: 'action' },
+        'tatxa': { search: 'ratllar', fallbackEs: 'tachar', category: 'action' },
+        'tatxeu': { search: 'ratllar', fallbackEs: 'tachar', category: 'action' },
+        'ratllar': { search: 'ratllar', fallbackEs: 'tachar', category: 'action' },
+        'ratlla': { search: 'ratllar', fallbackEs: 'tachar', category: 'action' },
+        'marcar': { search: 'marcar', fallbackEs: 'marcar', category: 'action' },
+        'marca': { search: 'marcar', fallbackEs: 'marcar', category: 'action' },
+        'marqueu': { search: 'marcar', fallbackEs: 'marcar', category: 'action' },
+        'omplir': { search: 'omplir', fallbackEs: 'rellenar', category: 'action' },
+        'omple': { search: 'omplir', fallbackEs: 'rellenar', category: 'action' },
+        'ompliu': { search: 'omplir', fallbackEs: 'rellenar', category: 'action' },
+        'emplenar': { search: 'omplir', fallbackEs: 'rellenar', category: 'action' },
+        'emplena': { search: 'omplir', fallbackEs: 'rellenar', category: 'action' },
+        'unir': { search: 'unir', fallbackEs: 'unir con flechas', category: 'action' },
+        'uneix': { search: 'unir', fallbackEs: 'unir con flechas', category: 'action' },
+        'uniu': { search: 'unir', fallbackEs: 'unir con flechas', category: 'action' },
+        'relacionar': { search: 'relacionar', fallbackEs: 'relacionar', category: 'action' },
+        'relaciona': { search: 'relacionar', fallbackEs: 'relacionar', category: 'action' },
+        'triar': { search: 'triar', fallbackEs: 'elegir', category: 'action' },
+        'tria': { search: 'triar', fallbackEs: 'elegir', category: 'action' },
+        'trieu': { search: 'triar', fallbackEs: 'elegir', category: 'action' },
+        'comptar': { search: 'comptar', fallbackEs: 'contar', category: 'action' },
+        'compta': { search: 'comptar', fallbackEs: 'contar', category: 'action' },
+        'compteu': { search: 'comptar', fallbackEs: 'contar', category: 'action' },
+        'calcular': { search: 'calcular', fallbackEs: 'calcular', category: 'action' },
+        'calcula': { search: 'calcular', fallbackEs: 'calcular', category: 'action' },
+        'repassar': { search: 'repassar', fallbackEs: 'repasar', category: 'action' },
+        'repassa': { search: 'repassar', fallbackEs: 'repasar', category: 'action' },
+        'repasseu': { search: 'repassar', fallbackEs: 'repasar', category: 'action' },
+        'retallar': { search: 'retallar', fallbackEs: 'recortar', category: 'action' },
+        'retalla': { search: 'retallar', fallbackEs: 'recortar', category: 'action' },
+        'retalleu': { search: 'retallar', fallbackEs: 'recortar', category: 'action' },
+        'enganxar': { search: 'enganxar', fallbackEs: 'pegar con pegamento', category: 'action' },
+        'enganxa': { search: 'enganxar', fallbackEs: 'pegar con pegamento', category: 'action' },
+        'enganxeu': { search: 'enganxar', fallbackEs: 'pegar con pegamento', category: 'action' },
+        'dibuixar': { search: 'dibuixar', fallbackEs: 'dibujar', category: 'action' },
+        'dibuixa': { search: 'dibuixar', fallbackEs: 'dibujar', category: 'action' },
+        'dibuixeu': { search: 'dibuixar', fallbackEs: 'dibujar', category: 'action' },
+        'pintar': { search: 'pintar', fallbackEs: 'colorear', category: 'action' },
+        'pinta': { search: 'pintar', fallbackEs: 'colorear', category: 'action' },
+        'pinteu': { search: 'pintar', fallbackEs: 'colorear', category: 'action' },
+        'escriure': { search: 'escriure', fallbackEs: 'escribir', category: 'action' },
+        'escriu': { search: 'escriure', fallbackEs: 'escribir', category: 'action' },
+        'escriviu': { search: 'escriure', fallbackEs: 'escribir', category: 'action' },
+        'llegir': { search: 'llegir', fallbackEs: 'leer', category: 'action' },
+        'llegeix': { search: 'llegir', fallbackEs: 'leer', category: 'action' },
+        'llegiu': { search: 'llegir', fallbackEs: 'leer', category: 'action' },
+
+        // Conducta i accions freqüents
+        'empènyer': { search: 'empènyer', fallbackEs: 'empujar', category: 'action' },
+        'empeny': { search: 'empènyer', fallbackEs: 'empujar', category: 'action' },
+        'empenys': { search: 'empènyer', fallbackEs: 'empujar', category: 'action' },
+        'empenyo': { search: 'empènyer', fallbackEs: 'empujar', category: 'action' },
+        'empenyem': { search: 'empènyer', fallbackEs: 'empujar', category: 'action' },
+        'empenyeu': { search: 'empènyer', fallbackEs: 'empujar', category: 'action' },
+        'empenyen': { search: 'empènyer', fallbackEs: 'empujar', category: 'action' },
+        'empenyis': { search: 'empènyer', fallbackEs: 'empujar', category: 'action' },
+        'empenyi': { search: 'empènyer', fallbackEs: 'empujar', category: 'action' },
+        'empenyin': { search: 'empènyer', fallbackEs: 'empujar', category: 'action' },
+        'empentar': { search: 'empènyer', fallbackEs: 'empujar', category: 'action' },
+        'empento': { search: 'empènyer', fallbackEs: 'empujar', category: 'action' },
+        'empentes': { search: 'empènyer', fallbackEs: 'empujar', category: 'action' },
+        'empenta': { search: 'empènyer', fallbackEs: 'empujar', category: 'action' },
+        'empentis': { search: 'empènyer', fallbackEs: 'empujar', category: 'action' },
+        'empentem': { search: 'empènyer', fallbackEs: 'empujar', category: 'action' },
+
+        // Donar i variants col·loquials o de subjuntiu
+        'donar': { search: 'donar', fallbackEs: 'dar', category: 'action' },
+        'dono': { search: 'donar', fallbackEs: 'dar', category: 'action' },
+        'dones': { search: 'donar', fallbackEs: 'dar', category: 'action' },
+        'dona': { search: 'donar', fallbackEs: 'dar', category: 'action' },
+        'donem': { search: 'donar', fallbackEs: 'dar', category: 'action' },
+        'doneu': { search: 'donar', fallbackEs: 'dar', category: 'action' },
+        'donen': { search: 'donar', fallbackEs: 'dar', category: 'action' },
+        'doni': { search: 'donar', fallbackEs: 'dar', category: 'action' },
+        'donis': { search: 'donar', fallbackEs: 'dar', category: 'action' },
+        'donin': { search: 'donar', fallbackEs: 'dar', category: 'action' },
+        'dongui': { search: 'donar', fallbackEs: 'dar', category: 'action' },
+        'donguis': { search: 'donar', fallbackEs: 'dar', category: 'action' },
+        'donguin': { search: 'donar', fallbackEs: 'dar', category: 'action' },
+        'donguem': { search: 'donar', fallbackEs: 'dar', category: 'action' },
+        'dona\'m': { search: 'donar', fallbackEs: 'dar', category: 'action' },
+
+        // Pegar, picar, mossegar, estirar
+        'pegar': { search: 'pegar', fallbackEs: 'pegar', category: 'action' },
+        'pego': { search: 'pegar', fallbackEs: 'pegar', category: 'action' },
+        'pegues': { search: 'pegar', fallbackEs: 'pegar', category: 'action' },
+        'pega': { search: 'pegar', fallbackEs: 'pegar', category: 'action' },
+        'peguem': { search: 'pegar', fallbackEs: 'pegar', category: 'action' },
+        'pegueu': { search: 'pegar', fallbackEs: 'pegar', category: 'action' },
+        'peguen': { search: 'pegar', fallbackEs: 'pegar', category: 'action' },
+        'peguis': { search: 'pegar', fallbackEs: 'pegar', category: 'action' },
+        'picar': { search: 'pegar', fallbackEs: 'pegar', category: 'action' },
+        'pico': { search: 'pegar', fallbackEs: 'pegar', category: 'action' },
+        'piques': { search: 'pegar', fallbackEs: 'pegar', category: 'action' },
+        'pica': { search: 'pegar', fallbackEs: 'pegar', category: 'action' },
+        'piquem': { search: 'pegar', fallbackEs: 'pegar', category: 'action' },
+        'piquis': { search: 'pegar', fallbackEs: 'pegar', category: 'action' },
+        'mossegar': { search: 'mossegar', fallbackEs: 'morder', category: 'action' },
+        'mossega': { search: 'mossegar', fallbackEs: 'morder', category: 'action' },
+        'mosseguis': { search: 'mossegar', fallbackEs: 'morder', category: 'action' },
+        'estirar': { search: 'estirar', fallbackEs: 'tirar', category: 'action' },
+        'estires': { search: 'estirar', fallbackEs: 'tirar', category: 'action' },
+        'estira': { search: 'estirar', fallbackEs: 'tirar', category: 'action' },
+        'estiris': { search: 'estirar', fallbackEs: 'tirar', category: 'action' },
+        'cridar': { search: 'cridar', fallbackEs: 'gritar', category: 'action' },
+        'crides': { search: 'cridar', fallbackEs: 'gritar', category: 'action' },
+        'crida': { search: 'cridar', fallbackEs: 'gritar', category: 'action' },
+        'cridis': { search: 'cridar', fallbackEs: 'gritar', category: 'action' },
+        'plorar': { search: 'plorar', fallbackEs: 'llorar', category: 'action' },
+        'plores': { search: 'plorar', fallbackEs: 'llorar', category: 'action' },
+        'plora': { search: 'plorar', fallbackEs: 'llorar', category: 'action' },
+        'ploris': { search: 'plorar', fallbackEs: 'llorar', category: 'action' },
+        'molestar': { search: 'molestar', fallbackEs: 'molestar', category: 'action' },
+        'molestes': { search: 'molestar', fallbackEs: 'molestar', category: 'action' },
+        'molesta': { search: 'molestar', fallbackEs: 'molestar', category: 'action' },
+        'molestis': { search: 'molestar', fallbackEs: 'molestar', category: 'action' },
+        'desitjar': { search: 'desitjar', fallbackEs: 'desear', category: 'action' },
+        'desitjo': { search: 'desitjar', fallbackEs: 'desear', category: 'action' },
+        'desitges': { search: 'desitjar', fallbackEs: 'desear', category: 'action' },
+        'desitja': { search: 'desitjar', fallbackEs: 'desear', category: 'action' },
+        'desitgem': { search: 'desitjar', fallbackEs: 'desear', category: 'action' },
+        'desitgeu': { search: 'desitjar', fallbackEs: 'desear', category: 'action' },
+        'desitgen': { search: 'desitjar', fallbackEs: 'desear', category: 'action' },
+        'desitgis': { search: 'desitjar', fallbackEs: 'desear', category: 'action' },
+        'agradar': { search: 'agradar', fallbackEs: 'gustar', category: 'action' },
+        'agrada': { search: 'agradar', fallbackEs: 'gustar', category: 'action' },
+        'agraden': { search: 'agradar', fallbackEs: 'gustar', category: 'action' },
+        'agrado': { search: 'agradar', fallbackEs: 'gustar', category: 'action' },
+        'agrades': { search: 'agradar', fallbackEs: 'gustar', category: 'action' },
+        'agradem': { search: 'agradar', fallbackEs: 'gustar', category: 'action' },
+        'agradeu': { search: 'agradar', fallbackEs: 'gustar', category: 'action' },
+        'm\'agrada': { search: 'agradar', fallbackEs: 'gustar', category: 'action' },
+        'm\'agraden': { search: 'agradar', fallbackEs: 'gustar', category: 'action' },
+        't\'agrada': { search: 'agradar', fallbackEs: 'gustar', category: 'action' },
+        't\'agraden': { search: 'agradar', fallbackEs: 'gustar', category: 'action' },
+        's\'agrada': { search: 'agradar', fallbackEs: 'gustar', category: 'action' },
+        'encantar': { search: 'encantar', fallbackEs: 'encantar', category: 'action' },
+        'encanta': { search: 'encantar', fallbackEs: 'encantar', category: 'action' },
+        'encanten': { search: 'encantar', fallbackEs: 'encantar', category: 'action' },
+        'm\'encanta': { search: 'encantar', fallbackEs: 'encantar', category: 'action' },
+        'm\'encanten': { search: 'encantar', fallbackEs: 'encantar', category: 'action' },
+        't\'encanta': { search: 'encantar', fallbackEs: 'encantar', category: 'action' },
+        't\'encanten': { search: 'encantar', fallbackEs: 'encantar', category: 'action' },
+        'estimar': { search: 'estimar', fallbackEs: 'querer', category: 'action' },
+        'compartir': { search: 'compartir', fallbackEs: 'compartir', category: 'action' },
+        'compartim': { search: 'compartir', fallbackEs: 'compartir', category: 'action' },
+        'ajudar': { search: 'ajudar', fallbackEs: 'ayudar', category: 'action' },
+        'ajuda\'m': { search: 'ajudar', fallbackEs: 'ayudar', category: 'action' },
+
+        // Necessitats bàsiques i escola
+        'pipi': { search: 'orinar', fallbackEs: 'hacer pis', category: 'action' },
+        'caca': { search: 'defecar', fallbackEs: 'hacer caca', category: 'action' },
+        'pati': { search: 'pati', fallbackEs: 'patio', category: 'noun' },
+        'mestre': { search: 'mestre', fallbackEs: 'maestro', category: 'person' },
+        'mestra': { search: 'mestra', fallbackEs: 'maestra', category: 'person' },
+        'nen': { search: 'nen', fallbackEs: 'niño', category: 'person' },
+        'nena': { search: 'nena', fallbackEs: 'niña', category: 'person' },
+        'nens': { search: 'nens', fallbackEs: 'niños', category: 'person' },
+        'nenes': { search: 'nenes', fallbackEs: 'niñas', category: 'person' },
+        'esmorzar': { search: 'esmorzar', fallbackEs: 'desayuno', category: 'action' },
+        'berenar': { search: 'berenar', fallbackEs: 'merienda', category: 'action' },
+        'dinar': { search: 'dinar', fallbackEs: 'comida', category: 'action' },
+        'sopar': { search: 'sopar', fallbackEs: 'cena', category: 'action' },
+        'lavabo': { search: 'lavabo', fallbackEs: 'baño', category: 'noun' },
+        'llapis': { search: 'llapis', fallbackEs: 'lápiz', category: 'noun' },
+        'tisores': { search: 'tisores', fallbackEs: 'tijeras', category: 'noun' },
+        'goma': { search: 'goma d\'esborrar', fallbackEs: 'goma de borrar', category: 'noun' },
+        'motxilla': { search: 'motxilla', fallbackEs: 'mochila', category: 'noun' },
+        'estoig': { search: 'estoig', fallbackEs: 'estuche', category: 'noun' },
+        'conte': { search: 'conte', fallbackEs: 'cuento', category: 'noun' },
+        'llibre': { search: 'llibre', fallbackEs: 'libro', category: 'noun' },
+        'aigua': { search: 'aigua', fallbackEs: 'agua', category: 'noun' },
+        'sabó': { search: 'sabó', fallbackEs: 'jabón', category: 'noun' },
+        'calma': { search: 'calma', fallbackEs: 'tranquilo', category: 'adjective' },
+        'enfadat': { search: 'enfadat', fallbackEs: 'enfadado', category: 'adjective' },
+        'enfadada': { search: 'enfadada', fallbackEs: 'enfadada', category: 'adjective' },
+        'content': { search: 'content', fallbackEs: 'contento', category: 'adjective' },
+        'contenta': { search: 'contenta', fallbackEs: 'contenta', category: 'adjective' },
+        'trist': { search: 'trist', fallbackEs: 'triste', category: 'adjective' },
+        'trista': { search: 'trist', fallbackEs: 'triste', category: 'adjective' },
+        'cansat': { search: 'cansat', fallbackEs: 'cansado', category: 'adjective' },
+        'sí': { search: 'sí', fallbackEs: 'sí', category: 'social' },
+        'no': { search: 'no', fallbackEs: 'no', category: 'social' },
+        'hola': { search: 'hola', fallbackEs: 'hola', category: 'social' },
+        'adéu': { search: 'adéu', fallbackEs: 'adiós', category: 'social' },
+        'gràcies': { search: 'gràcies', fallbackEs: 'gracias', category: 'social' }
+      };
+
+      const FUNCTION_WORDS = new Set([
+        'el', 'la', 'els', 'les', 'un', 'una', 'uns', 'unes',
+        'de', 'del', 'dels', 'a', 'al', 'als', 'en', 'per', 'pel', 'pels', 'amb',
+        'i', 'o', 'perquè', 'que', 'com'
+      ]);
+
+      const CONTRACTIONS = {
+        'al': ['a', 'el'],
+        'als': ['a', 'els'],
+        'del': ['de', 'el'],
+        'dels': ['de', 'els'],
+        'pel': ['per', 'el'],
+        'pels': ['per', 'els']
+      };
+
+      // Lematitzador morfològic algorítmic per a variants verbals catalanes (subjuntiu, imperatiu, dialectals)
+      function normalizeCatalanVerb(w) {
+        // 1. Formes en -guis (subjuntiu col·loquial, dialectal o irregular: donguis, fagis, etc.)
+        if (w.endsWith('guis') && w.length > 4) {
+          const map = {
+            'donguis': { search: 'donar', fallbackEs: 'dar' },
+            'fagis': { search: 'fer', fallbackEs: 'hacer' },
+            'tinguis': { search: 'tenir', fallbackEs: 'tener' },
+            'vulguis': { search: 'voler', fallbackEs: 'querer' },
+            'puguis': { search: 'poder', fallbackEs: 'poder' },
+            'vinguis': { search: 'venir', fallbackEs: 'venir' },
+            'veguis': { search: 'veure', fallbackEs: 'ver' },
+            'beguis': { search: 'beure', fallbackEs: 'beber' },
+            'siguis': { search: 'ser', fallbackEs: 'ser' },
+            'estiguis': { search: 'estar', fallbackEs: 'estar' },
+            'caiguis': { search: 'caure', fallbackEs: 'caer' },
+            'diguis': { search: 'dir', fallbackEs: 'decir' },
+            'sapiguis': { search: 'saber', fallbackEs: 'saber' },
+            'coneguis': { search: 'conèixer', fallbackEs: 'conocer' },
+            'visquis': { search: 'viure', fallbackEs: 'vivir' },
+            'duguis': { search: 'dur', fallbackEs: 'llevar' },
+            'juguis': { search: 'jugar', fallbackEs: 'jugar' }
+          };
+          if (map[w]) return map[w];
+          return { search: w.slice(0, -4) + 'gar', fallbackEs: null };
+        }
+
+        // 2. Formes en -quis (piquis -> picar, toquis -> tocar, trenquis -> trencar, tanquis -> tancar)
+        if (w.endsWith('quis') && w.length > 5) {
+          return { search: w.slice(0, -4) + 'car', fallbackEs: null };
+        }
+
+        // 3. Formes en -is (donis, empenyis, empentis, cridis, ploris, etc.)
+        if (w.endsWith('is') && w.length > 4 && !['llapis', 'gris', 'paris'].includes(w)) {
+          const specific = {
+            'donis': { search: 'donar', fallbackEs: 'dar' },
+            'empenyis': { search: 'empènyer', fallbackEs: 'empujar' },
+            'empentis': { search: 'empènyer', fallbackEs: 'empujar' },
+            'corris': { search: 'córrer', fallbackEs: 'correr' },
+            'obris': { search: 'obrir', fallbackEs: 'abrir' },
+            'dormis': { search: 'dormir', fallbackEs: 'dormir' },
+            'sentis': { search: 'sentir', fallbackEs: 'sentir' },
+            'surtis': { search: 'sortir', fallbackEs: 'salir' },
+            'facis': { search: 'fer', fallbackEs: 'hacer' }
+          };
+          if (specific[w]) return specific[w];
+          // Generalització -is -> -ar (parlis -> parlar, miris -> mirar, etc.)
+          return { search: w.slice(0, -2) + 'ar', fallbackEs: null };
+        }
+
+        return null;
+      }
+
+      function determineCategory(word) {
+        const w = word.toLowerCase();
+        // Si porta pronom apostrofat (m'agrada, l'ajudo, s'aixeca)
+        const stripped = w.replace(/^([ldmstn]|l|d|m|s|t|n)['’]/i, '');
+        if (stripped !== w && determineCategory(stripped) === 'action') {
+          return 'action';
+        }
+        // Persones i pronoms (Codi Fitzgerald: Groc)
+        if (['jo', 'tu', 'ell', 'ella', 'nosaltres', 'vosaltres', 'ells', 'elles', 'em', 'et', 'es', 'ens', 'us', 'li', 'els', 'mestre', 'mestra', 'nen', 'nena', 'mama', 'papa', 'amic'].includes(w)) {
+          return 'person';
+        }
+        // Adjectius, emocions i possessius (Codi Fitzgerald: Blau)
+        if (['content', 'contenta', 'trist', 'trista', 'enfadat', 'enfadada', 'cansat', 'cansada', 'mal', 'por', 'calma', 'gran', 'petit', 'no m\'agrada', 'seu', 'seus', 'seva', 'seves', 'teu', 'teva', 'teus', 'teves', 'meu', 'meva', 'meus', 'meves'].includes(w)) {
+          return 'adjective';
+        }
+        // Accions i verbs (Codi Fitzgerald: Verd)
+        if (VERB_LEMMAS[w] || normalizeCatalanVerb(w) || getVerbLemma(w) || ['anar', 'voler', 'tenir', 'menjar', 'beure', 'dormir', 'jugar', 'fer', 'veure', 'mirar', 'escoltar', 'parlar', 'llegir', 'escriure', 'dibuixar', 'pintar', 'retallar', 'enganxar', 'rentar', 'córrer', 'saltar', 'agradar', 'donar', 'empènyer', 'pegar', 'compartir', 'ajudar'].includes(w)) {
+          return 'action';
+        }
+        // Social i cortesia (Codi Fitzgerald: Rosa)
+        if (['hola', 'adéu', 'gràcies', 'si us plau', 'bon dia', 'bona tarda', 'sí', 'no'].includes(w)) {
+          return 'social';
+        }
+        if (FUNCTION_WORDS.has(w)) {
+          return 'function';
+        }
+        return 'noun';
+      }
+
+      function lemmatizePlural(word) {
+        const w = word.toLowerCase();
+        if (w.endsWith('es') && w.length > 3) {
+          return [w.slice(0, -2) + 'a', w.slice(0, -2) + 'e', w.slice(0, -1)];
+        }
+        if (w.endsWith('s') && !w.endsWith('ss') && w.length > 2) {
+          return [w.slice(0, -1)];
+        }
+        return [];
+      }
+
+      /**
+       * Descomposició contextual de text en tokens
+       */
+      function parse(text, keepFunctionWords = true) {
+        if (!text || !text.trim()) return [];
+
+        let workingText = text.trim().toLowerCase();
+        const compoundPlaceholders = [];
+
+        // 1. Detectar expressions compostes sense solapament
+        COMPOUND_EXPRESSIONS.forEach((comp, idx) => {
+          if (workingText.includes(comp.phrase)) {
+            const placeholder = `__comp_${idx}__`;
+            compoundPlaceholders.push({
+              placeholder,
+              label: comp.label,
+              searchWord: comp.search,
+              category: comp.category
+            });
+            workingText = workingText.split(comp.phrase).join(` ${placeholder} `);
+          }
+        });
+
+        // 2. Netejar puntuació
+        workingText = workingText.replace(/[.,;:!?¿¡"()\[\]{}]/g, ' ');
+
+        const rawWords = workingText.split(/\s+/).filter(w => w.length > 0);
+        const results = [];
+
+        for (let i = 0; i < rawWords.length; i++) {
+          const raw = rawWords[i];
+
+          // Comprovar si és expressió composta
+          if (raw.startsWith('__comp_')) {
+            const found = compoundPlaceholders.find(t => t.placeholder === raw);
+            if (found) results.push({ ...found });
+            continue;
+          }
+
+          let cleaned = raw;
+
+          // 3. Gestionar apòstrofs catalans (l'escola -> escola, d'aigua -> aigua, m'agrada -> agrada)
+          const apoMatch = cleaned.match(/^([ldmstn]|l|d|m|s|t|n)['’](.+)$/i);
+          if (apoMatch) {
+            cleaned = apoMatch[2];
+          }
+
+          // 4. Gestionar pronoms febles post-verbals (rentar-se -> rentar, posa't -> posar)
+          const hyphMatch = cleaned.match(/^([a-zàèéíòóúç]+)[-'](se|te|me|nos|vos|ho|hi|ne|la|lo|les|los|m|t|l|s)$/i);
+          if (hyphMatch) {
+            cleaned = hyphMatch[1];
+          }
+
+          // 5. Contraccions (al -> a el, del -> de el)
+          if (CONTRACTIONS[cleaned]) {
+            if (keepFunctionWords) {
+              CONTRACTIONS[cleaned].forEach(part => {
+                results.push({
+                  label: part,
+                  searchWord: part,
+                  category: determineCategory(part),
+                  isFunction: true
+                });
+              });
+            }
+            continue;
+          }
+
+          const isFunc = FUNCTION_WORDS.has(cleaned);
+          if (isFunc && !keepFunctionWords) continue;
+
+          // Paraula anterior i posterior per a l'anàlisi contextual
+          const prevRaw = (i > 0) ? rawWords[i - 1].replace(/^([ldmstn]|l|d|m|s|t|n)['’]/i, '') : null;
+          const nextRaw = (i < rawWords.length - 1) ? rawWords[i + 1].replace(/^([ldmstn]|l|d|m|s|t|n)['’]/i, '') : null;
+
+          let searchWord = cleaned;
+          let category = 'noun';
+          let fallbackEs = null;
+          let homonymEntry = null;
+          const plurals = lemmatizePlural(cleaned);
+
+          // 6. ANÀLISI CONTEXTUAL D'HOMÒNIMS (Verb vs Substantiu vs Adjectiu)
+          if (HOMONYMS[cleaned]) {
+            homonymEntry = HOMONYMS[cleaned];
+
+            // Criteri A: si va precedit d'un determinant o article -> segurament és SUBSTANTIU (ex: "la porta", "el riu", "la planta")
+            if (prevRaw && DETERMINERS.has(prevRaw)) {
+              const choice = homonymEntry.noun || homonymEntry.adjective || homonymEntry.verb;
+              searchWord = choice.search;
+              category = choice.category;
+              if (choice.fallbackEs) fallbackEs = choice.fallbackEs;
+            }
+            // Criteri B: si va precedit d'un pronom subjecte o auxiliar -> segurament és VERB (ex: "ell porta", "jo pesco", "ella riu")
+            else if (prevRaw && (PRONOUNS.has(prevRaw) || AUXILIARIES.has(prevRaw))) {
+              const choice = homonymEntry.verb || homonymEntry.noun;
+              searchWord = choice.search;
+              category = choice.category;
+              if (choice.fallbackEs) fallbackEs = choice.fallbackEs;
+            }
+            // Criteri C: si és inici de frase i el següent és un article o nom -> IMPERATIU/VERB (ex: "Porta el llapis!", "Cura el dit!")
+            else if (i === 0 && nextRaw && (DETERMINERS.has(nextRaw) || !FUNCTION_WORDS.has(nextRaw))) {
+              const choice = homonymEntry.verb || homonymEntry.noun;
+              searchWord = choice.search;
+              category = choice.category;
+              if (choice.fallbackEs) fallbackEs = choice.fallbackEs;
+            }
+            // Criteri D: cas especial "son" -> amb "tenir/tinc" és adjectiu de son; amb subjecte és verb "ser"
+            else if (cleaned === 'son') {
+              if (prevRaw && ['tinc', 'tens', 'té', 'tenim', 'teniu', 'tenen'].includes(prevRaw)) {
+                searchWord = homonymEntry.noun.search;
+                category = homonymEntry.noun.category;
+              } else {
+                searchWord = homonymEntry.verb.search;
+                category = homonymEntry.verb.category;
+              }
+            }
+            // Criteri E: cas especial "fes" / "feu" -> per defecte en entorn educatiu és sempre el VERB FER (acció escolar), llevat que vagi amb article ("el fes")
+            else if (cleaned === 'fes' || cleaned === 'feu') {
+              if (prevRaw && DETERMINERS.has(prevRaw)) {
+                const choice = homonymEntry.noun || homonymEntry.verb;
+                searchWord = choice.search;
+                category = choice.category;
+                if (choice.fallbackEs) fallbackEs = choice.fallbackEs;
+              } else {
+                const choice = homonymEntry.verb;
+                searchWord = choice.search;
+                category = choice.category;
+                if (choice.fallbackEs) fallbackEs = choice.fallbackEs;
+              }
+            }
+            // Criteri F: cas especial "seu" / "seus" -> possessiu ("el seu hàbitat", "al seu lloc") vs verb seure ("ell seu a terra")
+            else if (cleaned === 'seu' || cleaned === 'seus') {
+              // Si va precedit d'article o determinant ("el seu", "un seu", "al seu") o seguit d'un nom ("seu hàbitat") -> ADJECTIU POSSESSIU
+              if ((prevRaw && (DETERMINERS.has(prevRaw) || ['en', 'a', 'de', 'amb', 'per'].includes(prevRaw))) || (nextRaw && !FUNCTION_WORDS.has(nextRaw))) {
+                const choice = homonymEntry.adjective || homonymEntry.noun;
+                searchWord = choice.search;
+                category = choice.category;
+                if (choice.fallbackEs) fallbackEs = choice.fallbackEs;
+              } else if (prevRaw && (PRONOUNS.has(prevRaw) || AUXILIARIES.has(prevRaw))) {
+                const choice = homonymEntry.verb;
+                searchWord = choice.search;
+                category = choice.category;
+                if (choice.fallbackEs) fallbackEs = choice.fallbackEs;
+              } else {
+                // Per defecte en frases descriptives o d'aula, és adjectiu possessiu
+                const choice = homonymEntry.adjective || homonymEntry.verb;
+                searchWord = choice.search;
+                category = choice.category;
+                if (choice.fallbackEs) fallbackEs = choice.fallbackEs;
+              }
+            }
+            // Criteri G: cas especial "creu" -> nom ("marca amb una creu") vs verb creure ("ell creu")
+            else if (cleaned === 'creu' || cleaned === 'creus') {
+              if (prevRaw && DETERMINERS.has(prevRaw)) {
+                const choice = homonymEntry.noun;
+                searchWord = choice.search;
+                category = choice.category;
+                if (choice.fallbackEs) fallbackEs = choice.fallbackEs;
+              } else if (prevRaw && PRONOUNS.has(prevRaw)) {
+                const choice = homonymEntry.verb;
+                searchWord = choice.search;
+                category = choice.category;
+                if (choice.fallbackEs) fallbackEs = choice.fallbackEs;
+              } else {
+                const choice = homonymEntry.noun;
+                searchWord = choice.search;
+                category = choice.category;
+                if (choice.fallbackEs) fallbackEs = choice.fallbackEs;
+              }
+            }
+            // Criteri H: cas especial "pinta" -> verb pintar a l'inici ("pinta el dibuix") vs nom pinta ("la pinta de cabells")
+            else if (cleaned === 'pinta' || cleaned === 'pintes') {
+              if (prevRaw && DETERMINERS.has(prevRaw)) {
+                const choice = homonymEntry.noun;
+                searchWord = choice.search;
+                category = choice.category;
+                if (choice.fallbackEs) fallbackEs = choice.fallbackEs;
+              } else {
+                const choice = homonymEntry.verb;
+                searchWord = choice.search;
+                category = choice.category;
+                if (choice.fallbackEs) fallbackEs = choice.fallbackEs;
+              }
+            }
+            // Per defecte en CAA: la forma més habitual
+            else {
+              const choice = homonymEntry.noun || homonymEntry.verb;
+              searchWord = choice.search;
+              category = choice.category;
+              if (choice.fallbackEs) fallbackEs = choice.fallbackEs;
+            }
+          }
+          // 7. Termes especials d'escola
+          else if (SPECIAL_TERMS[cleaned]) {
+            searchWord = SPECIAL_TERMS[cleaned].search;
+            fallbackEs = SPECIAL_TERMS[cleaned].fallbackEs;
+            category = SPECIAL_TERMS[cleaned].category;
+          }
+          // 8. Verbs lematitzats directes
+          else if (VERB_LEMMAS[cleaned]) {
+            searchWord = VERB_LEMMAS[cleaned];
+            category = 'action';
+          }
+          // 9. Lematitzador morfològic algorítmic (subjuntiu, imperatius negatius, variants col·loquials)
+          else if (normalizeCatalanVerb(cleaned)) {
+            const norm = normalizeCatalanVerb(cleaned);
+            searchWord = norm.search;
+            category = 'action';
+            if (norm.fallbackEs) fallbackEs = norm.fallbackEs;
+          }
+          // 10. Lematitzador general de verbs catalans (formes en -en, -o, -es, -ava, etc.)
+          else if (getVerbLemma(cleaned)) {
+            const lemma = getVerbLemma(cleaned);
+            searchWord = lemma;
+            category = 'action';
+            fallbackEs = getSpanishVerbFallback(cleaned) || getSpanishVerbFallback(lemma);
+          } else {
+            category = determineCategory(cleaned);
+          }
+
+          results.push({
+            label: raw,
+            cleanedWord: cleaned,
+            searchWord: searchWord,
+            category: category,
+            fallbackEs: fallbackEs,
+            plurals: plurals,
+            isFunction: isFunc,
+            homonymEntry: homonymEntry
+          });
+        }
+
+        return results;
+      }
+
+      function getVerbLemma(w) {
+        if (!w) return null;
+        const clean = w.toLowerCase().trim();
+        // Possessius comuns que no s'han de confondre amb verbs
+        if (['seu', 'seus', 'seva', 'seves', 'meu', 'meva', 'teu', 'teva'].includes(clean)) return null;
+        if (VERB_LEMMAS[clean]) return VERB_LEMMAS[clean];
+        if (SPECIAL_TERMS[clean] && SPECIAL_TERMS[clean].category === 'action') return SPECIAL_TERMS[clean].search;
+        const norm = normalizeCatalanVerb(clean);
+        if (norm) return norm.search;
+
+        // Lematitzador regular de la 1a conjugació (-ar)
+        if (clean.endsWith('o') && clean.length > 3) return clean.slice(0, -1) + 'ar';
+        if (clean.endsWith('es') && clean.length > 4) return clean.slice(0, -2) + 'ar';
+        if (clean.endsWith('em') && clean.length > 4) return clean.slice(0, -2) + 'ar';
+        if (clean.endsWith('eu') && clean.length > 4) return clean.slice(0, -2) + 'ar';
+        if (clean.endsWith('en') && clean.length > 4) return clean.slice(0, -2) + 'ar';
+        if (clean.endsWith('ava') && clean.length > 5) return clean.slice(0, -3) + 'ar';
+        return null;
+      }
+
+      function getSpanishVerbFallback(w) {
+        if (!w) return null;
+        const clean = w.toLowerCase().trim();
+        if (SPECIAL_TERMS[clean] && SPECIAL_TERMS[clean].fallbackEs) return SPECIAL_TERMS[clean].fallbackEs;
+        const norm = normalizeCatalanVerb(clean);
+        if (norm && norm.fallbackEs) return norm.fallbackEs;
+        const lemma = getVerbLemma(clean);
+        if (lemma && SPECIAL_TERMS[lemma] && SPECIAL_TERMS[lemma].fallbackEs) return SPECIAL_TERMS[lemma].fallbackEs;
+        return null;
+      }
+
+      return { parse, determineCategory, HOMONYMS, getVerbLemma, getSpanishVerbFallback };
+    })();
+
+
+    /* =========================================================================
+       2. CLIENT OFICIAL D'ARASAAC (Cerca i càrrega de pictogrames autèntics)
+       ========================================================================= */
+    const ArasaacClient = (() => {
+      const BASE_URL = 'https://api.arasaac.org/v1';
+      const STATIC_URL = 'https://static.arasaac.org/pictograms';
+      const cache = new Map();
+
+      function getImageUrl(id, size = 300) {
+        return `${STATIC_URL}/${id}/${id}_${size}.png`;
+      }
+
+      async function search(word, lang = 'ca') {
+        const key = `${lang}:${word.toLowerCase().trim()}`;
+        if (cache.has(key)) return cache.get(key);
+
+        try {
+          // 1. Cerca òptima a ARASAAC
+          let res = await fetch(`${BASE_URL}/pictograms/${lang}/bestsearch/${encodeURIComponent(word.trim())}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) {
+              cache.set(key, data);
+              return data;
+            }
+          }
+
+          // 2. Cerca oberta com a reforç
+          res = await fetch(`${BASE_URL}/pictograms/${lang}/search/${encodeURIComponent(word.trim())}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) {
+              cache.set(key, data);
+              return data;
+            }
+          }
+        } catch (err) {
+          console.warn(`Error connectant a ARASAAC per a "${word}":`, err);
+        }
+
+        cache.set(key, []);
+        return [];
+      }
+
+      // Cerca en cascada: català -> lema/plural -> espanyol si cal
+      async function findBestPictogram(token) {
+        // A1. Casos especials de possessius o termes on el català d'ARASAAC col·lideix amb un verb (ex: "seu" -> "seure" vs possessiu "su")
+        if (token.fallbackEs && (token.category === 'adjective' || token.cleanedWord === 'seu' || token.cleanedWord === 'seus')) {
+          const esResults = await search(token.fallbackEs, 'es');
+          if (esResults.length > 0) return { pictograms: esResults, selected: esResults[0] };
+        }
+
+        // A2. Cerca directa del mot català
+        let results = await search(token.searchWord, 'ca');
+        if (results.length > 0) return { pictograms: results, selected: results[0] };
+
+        // B. Intentem amb plurals/singulars
+        if (token.plurals && token.plurals.length > 0) {
+          for (const cand of token.plurals) {
+            results = await search(cand, 'ca');
+            if (results.length > 0) return { pictograms: results, selected: results[0] };
+          }
+        }
+
+        // C. Fallback a catàleg en espanyol si no està indexat en català
+        if (token.fallbackEs) {
+          results = await search(token.fallbackEs, 'es');
+          if (results.length > 0) return { pictograms: results, selected: results[0] };
+        }
+
+        // D. Fallback genèric: provar searchWord en espanyol com a xarxa de seguretat
+        results = await search(token.searchWord, 'es');
+        if (results.length > 0) return { pictograms: results, selected: results[0] };
+
+        return { pictograms: [], selected: null };
+      }
+
+      return { getImageUrl, search, findBestPictogram };
+    })();
+
+
+    /* =========================================================================
+       3. APLICACIÓ PRINCIPAL I GESTIÓ D'INTERFÍCIE
+       ========================================================================= */
+    const appState = {
+      cards: [], // { token, selectedPicto, alternatives }
+      activeModalIndex: null,
+      isListening: false,
+      speechRecognition: null,
+      draggedIndex: null,
+      currentTranslationId: 0 // Control per evitar duplicats per concurrència
+    };
+
+    // Elements DOM
+    const textInput = document.getElementById('textInput');
+    const btnTranslate = document.getElementById('btnTranslate');
+    const btnVoice = document.getElementById('btnVoice');
+    const voiceIcon = document.getElementById('voiceIcon');
+    const voiceText = document.getElementById('voiceText');
+    const btnClear = document.getElementById('btnClear');
+    const btnCopyStrip = document.getElementById('btnCopyStrip');
+    const btnDownloadStrip = document.getElementById('btnDownloadStrip');
+    const btnSpeak = document.getElementById('btnSpeak');
+    const btnPrint = document.getElementById('btnPrint');
+    const btnAddManual = document.getElementById('btnAddManual');
+    const btnOpenNewTab = document.getElementById('btnOpenNewTab');
+    const pictogramStrip = document.getElementById('pictogramStrip');
+    const pictoCount = document.getElementById('pictoCount');
+    const fontStyleSelect = document.getElementById('fontStyleSelect');
+    const sizeSelect = document.getElementById('sizeSelect');
+    const chkFitzgerald = document.getElementById('chkFitzgerald');
+    const chkKeyWordsOnly = document.getElementById('chkKeyWordsOnly');
+    const toastNotification = document.getElementById('toastNotification');
+
+    // Modal elements
+    const alternativesModal = document.getElementById('alternativesModal');
+    const btnCloseModal = document.getElementById('btnCloseModal');
+    const modalSearchInput = document.getElementById('modalSearchInput');
+    const btnModalSearch = document.getElementById('btnModalSearch');
+    const modalLoading = document.getElementById('modalLoading');
+    const alternativesGrid = document.getElementById('alternativesGrid');
+    const modalDisambiguation = document.getElementById('modalDisambiguation');
+    const disambigButtons = document.getElementById('disambigButtons');
+    const modalLabelInput = document.getElementById('modalLabelInput');
+
+    /* =========================================================================
+       4. CREADOR DE PICTOGRAMES PERSONALITZATS (NOMS I FOTOS)
+       ========================================================================= */
+    const CustomPictoStudio = (() => {
+      const state = {
+        name: 'PAU',
+        mode: 'avatar', // 'avatar', 'upload', 'initial'
+        avatarId: null,
+        uploadedImage: null,
+        borderColor: '#ffeb3b', // Groc (Persones)
+        fontCase: 'uppercase',
+        cachedAvatarImages: new Map(),
+        currentQuery: 'nen'
+      };
+
+      // Mapeig de traducció o reforç per garantir resultats rics a ARASAAC
+      const AVATAR_FALLBACKS = {
+        'nen': ['nen', 'niño', 'chico', 'alumno'],
+        'nena': ['nena', 'niña', 'chica', 'alumna'],
+        'cara': ['cara', 'rostro'],
+        'mestre': ['mestre', 'mestra', 'maestro', 'maestra', 'profesor', 'profesora'],
+        'esport': ['esport', 'deporte', 'futbol', 'baloncesto', 'natacio', 'correr']
+      };
+
+      // Elements DOM
+      const modal = document.getElementById('customPictoModal');
+      const btnOpen1 = document.getElementById('btnOpenCustomModal');
+      const btnOpen2 = document.getElementById('btnCustomPictoStrip');
+      const btnClose = document.getElementById('btnCloseCustomModal');
+      const nameInput = document.getElementById('customPictoName');
+      const colorSelect = document.getElementById('customBorderColor');
+      const fontSelect = document.getElementById('customFontCase');
+      const canvas = document.getElementById('pictoCanvas');
+      const ctx = canvas.getContext('2d');
+      const btnAddToStrip = document.getElementById('btnAddToStrip');
+      const btnDownloadPng = document.getElementById('btnDownloadPng');
+      const avatarGrid = document.getElementById('avatarPickerGrid');
+      const avatarSearchInput = document.getElementById('avatarSearchInput');
+      const btnSearchAvatar = document.getElementById('btnSearchAvatar');
+      const avatarLoading = document.getElementById('avatarLoading');
+      const photoInput = document.getElementById('customPhotoInput');
+      const btnTriggerUpload = document.getElementById('btnTriggerUpload');
+      const savedPictosList = document.getElementById('savedPictosList');
+      const savedCount = document.getElementById('savedCount');
+      const btnClearClassroomData = document.getElementById('btnClearClassroomData');
+
+      function init() {
+        setupListeners();
+        renderSavedPictos();
+        searchAvatars('nen');
+      }
+
+      function openModal() {
+        modal.classList.add('active');
+        nameInput.focus();
+        nameInput.select();
+        if (!state.avatarId) {
+          searchAvatars(state.currentQuery || 'nen');
+        } else {
+          drawCanvas();
+        }
+      }
+
+      function closeModal() {
+        modal.classList.remove('active');
+      }
+
+      async function searchAvatars(query) {
+        if (!query || !query.trim()) return;
+        const cleanQ = query.trim().toLowerCase();
+        state.currentQuery = cleanQ;
+
+        if (avatarLoading) avatarLoading.style.display = 'block';
+        if (avatarGrid) avatarGrid.innerHTML = '';
+
+        const termsToSearch = AVATAR_FALLBACKS[cleanQ] || [cleanQ];
+        const seenIds = new Set();
+        const combined = [];
+
+        for (const term of termsToSearch) {
+          // Cerca en català
+          let resCa = await ArasaacClient.search(term, 'ca');
+          resCa.forEach(p => {
+            if (p && p._id && !seenIds.has(p._id)) {
+              seenIds.add(p._id);
+              combined.push(p);
+            }
+          });
+
+          // Cerca en espanyol (reforç oficial d'ARASAAC)
+          let resEs = await ArasaacClient.search(term, 'es');
+          resEs.forEach(p => {
+            if (p && p._id && !seenIds.has(p._id)) {
+              seenIds.add(p._id);
+              combined.push(p);
+            }
+          });
+
+          // Si ja tenim suficients resultats d'aquesta categoria, no cal inundar l'API
+          if (combined.length >= 24) break;
+        }
+
+        if (avatarLoading) avatarLoading.style.display = 'none';
+
+        if (combined.length === 0) {
+          if (avatarGrid) {
+            avatarGrid.innerHTML = '<span style="grid-column: 1/-1; font-size: 0.8rem; color: #888; text-align: center; padding: 12px;">No s\'han trobat pictogrames amb aquesta cerca. Prova amb paraules com "nen", "nena", "cara", "mestre", "ulleres", etc.</span>';
+          }
+          return;
+        }
+
+        // Si no hi ha avatar seleccionat o el seleccionat no pertany a la llista actual, assignar el primer
+        if (!state.avatarId || !seenIds.has(state.avatarId)) {
+          state.avatarId = combined[0]._id;
+          drawCanvas();
+        }
+
+        combined.forEach(picto => {
+          const item = document.createElement('div');
+          item.className = `avatar-opt ${picto._id === state.avatarId ? 'selected' : ''}`;
+          const kw = (picto.keywords && picto.keywords[0]) ? picto.keywords[0].keyword : `#${picto._id}`;
+          item.title = kw;
+
+          const img = document.createElement('img');
+          img.src = ArasaacClient.getImageUrl(picto._id, 300);
+          img.alt = kw;
+
+          const span = document.createElement('span');
+          span.textContent = kw;
+
+          item.appendChild(img);
+          item.appendChild(span);
+
+          item.onclick = () => {
+            state.avatarId = picto._id;
+            state.mode = 'avatar';
+            document.querySelectorAll('.avatar-opt').forEach(el => el.classList.remove('selected'));
+            item.classList.add('selected');
+            drawCanvas();
+          };
+
+          avatarGrid.appendChild(item);
+        });
+      }
+
+      function getAvatarImage(id, callback) {
+        if (state.cachedAvatarImages.has(id)) {
+          callback(state.cachedAvatarImages.get(id));
+          return;
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          state.cachedAvatarImages.set(id, img);
+          callback(img);
+        };
+        img.src = ArasaacClient.getImageUrl(id, 300);
+      }
+
+      function drawCanvas() {
+        const width = canvas.width;
+        const height = canvas.height;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Fons blanc net
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(0, 0, width, height, 16);
+        } else {
+          ctx.rect(0, 0, width, height);
+        }
+        ctx.fill();
+
+        // Contingut segons mode
+        if (state.mode === 'avatar' && state.avatarId) {
+          getAvatarImage(state.avatarId, (img) => {
+            ctx.drawImage(img, 45, 25, 210, 195);
+            finishDraw();
+          });
+        } else if (state.mode === 'upload' && state.uploadedImage) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(width / 2, 120, 85, 0, Math.PI * 2);
+          ctx.clip();
+          ctx.drawImage(state.uploadedImage, 50, 20, 200, 200);
+          ctx.restore();
+
+          // Vora circular subtil per a la foto
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = state.borderColor;
+          ctx.beginPath();
+          ctx.arc(width / 2, 120, 85, 0, Math.PI * 2);
+          ctx.stroke();
+
+          finishDraw();
+        } else {
+          // Lletra inicial
+          const letter = (state.name.trim() || '?').charAt(0).toUpperCase();
+          ctx.fillStyle = '#e3f2fd';
+          ctx.beginPath();
+          ctx.arc(width / 2, 120, 80, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#1565c0';
+          ctx.font = 'bold 95px system-ui, Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(letter, width / 2, 125);
+          finishDraw();
+        }
+      }
+
+      function finishDraw() {
+        const width = canvas.width;
+        const height = canvas.height;
+
+        // Vora segons Codi Fitzgerald
+        ctx.lineWidth = 14;
+        ctx.strokeStyle = state.borderColor;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(7, 7, width - 14, height - 14, 16);
+        } else {
+          ctx.strokeRect(7, 7, width - 14, height - 14);
+        }
+        ctx.stroke();
+
+        // Línia divisòria
+        ctx.strokeStyle = '#e0e0e0';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(25, 238);
+        ctx.lineTo(width - 25, 238);
+        ctx.stroke();
+
+        // Text / Nom
+        let labelText = state.name.trim();
+        if (state.fontCase === 'uppercase') {
+          labelText = labelText.toUpperCase();
+        } else {
+          labelText = labelText.toLowerCase();
+        }
+
+        ctx.fillStyle = '#111111';
+        ctx.font = 'bold 24px system-ui, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(labelText, width / 2, 268);
+      }
+
+      function setupListeners() {
+        if (btnOpen1) btnOpen1.onclick = openModal;
+        if (btnOpen2) btnOpen2.onclick = openModal;
+        if (btnClose) btnClose.onclick = closeModal;
+
+        modal.onclick = (e) => {
+          if (e.target === modal) closeModal();
+        };
+
+        nameInput.oninput = () => {
+          state.name = nameInput.value;
+          drawCanvas();
+        };
+
+        colorSelect.onchange = () => {
+          state.borderColor = colorSelect.value;
+          drawCanvas();
+        };
+
+        fontSelect.onchange = () => {
+          state.fontCase = fontSelect.value;
+          drawCanvas();
+        };
+
+        // Gestió de pestanyes de font d'imatge (Avatars / Pujar Imatge / Inicial)
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.onclick = () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            const targetId = btn.dataset.tab;
+            document.getElementById(targetId).classList.add('active');
+
+            if (targetId === 'tab-avatar') state.mode = 'avatar';
+            else if (targetId === 'tab-upload') state.mode = 'upload';
+            else if (targetId === 'tab-initial') state.mode = 'initial';
+
+            drawCanvas();
+          };
+        });
+
+        // Cerca d'avatars: botó cercar i tecla Enter al quadre de text
+        if (btnSearchAvatar) {
+          btnSearchAvatar.onclick = () => {
+            const q = avatarSearchInput ? avatarSearchInput.value.trim() : '';
+            if (q) {
+              document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+              searchAvatars(q);
+            }
+          };
+        }
+
+        if (avatarSearchInput) {
+          avatarSearchInput.onkeydown = (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              const q = avatarSearchInput.value.trim();
+              if (q) {
+                document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+                searchAvatars(q);
+              }
+            }
+          };
+        }
+
+        // Botons de categories ràpides d'avatars (Pills: Nens, Nenes, Cares, Mestres, Esports)
+        document.querySelectorAll('.cat-pill').forEach(pill => {
+          pill.onclick = () => {
+            document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+            const q = pill.dataset.query;
+            if (avatarSearchInput) avatarSearchInput.value = q;
+            searchAvatars(q);
+          };
+        });
+
+        // Pujada de foto des de l'ordinador
+        if (btnTriggerUpload) btnTriggerUpload.onclick = () => photoInput.click();
+        if (photoInput) {
+          photoInput.onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+              const img = new Image();
+              img.onload = () => {
+                state.uploadedImage = img;
+                state.mode = 'upload';
+                drawCanvas();
+              };
+              img.src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+          };
+        }
+
+        // Afegir a la tira
+        btnAddToStrip.onclick = () => {
+          const name = state.name.trim() || 'NOM';
+          const dataUrl = canvas.toDataURL('image/png');
+
+          let category = 'person';
+          if (state.borderColor === '#4caf50') category = 'action';
+          else if (state.borderColor === '#ff9800') category = 'noun';
+          else if (state.borderColor === '#2196f3') category = 'adjective';
+          else if (state.borderColor === '#e91e63') category = 'social';
+          else if (state.borderColor === '#9e9e9e') category = 'function';
+
+          appState.cards.push({
+            token: {
+              label: name,
+              searchWord: name,
+              category: category,
+              isCustom: true
+            },
+            selectedPicto: {
+              _id: 'custom_' + Date.now(),
+              customImageUrl: dataUrl,
+              keywords: [{ keyword: name }]
+            },
+            alternatives: []
+          });
+
+          renderCards();
+          savePictoToClassroom(name, dataUrl, category);
+          closeModal();
+        };
+
+        // Descarregar PNG
+        btnDownloadPng.onclick = () => {
+          const name = (state.name.trim() || 'picto_personalitzat').toLowerCase().replace(/\s+/g, '_');
+          const dataUrl = canvas.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = `${name}_picto.png`;
+          a.click();
+        };
+
+        // Esborrar totes les dades guardades de l'aula
+        if (btnClearClassroomData) {
+          btnClearClassroomData.onclick = clearClassroomData;
+        }
+      }
+
+      function savePictoToClassroom(name, dataUrl, category) {
+        try {
+          const saved = JSON.parse(localStorage.getItem('savedCustomPictos') || '[]');
+          const filtered = saved.filter(p => p.name.toLowerCase() !== name.toLowerCase());
+          filtered.unshift({ name, dataUrl, category, date: Date.now() });
+          const trimmed = filtered.slice(0, 20);
+          localStorage.setItem('savedCustomPictos', JSON.stringify(trimmed));
+          renderSavedPictos();
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+
+      function renderSavedPictos() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('savedCustomPictos') || '[]');
+          if (savedCount) savedCount.textContent = `(${saved.length} guardats)`;
+          if (btnClearClassroomData) btnClearClassroomData.disabled = (saved.length === 0);
+          if (!savedPictosList) return;
+
+          savedPictosList.innerHTML = '';
+          if (saved.length === 0) {
+            savedPictosList.innerHTML = '<span style="font-size: 0.8rem; color: #999;">Encara no hi ha pictos guardats. En crear un nom, es desarà aquí automàticament!</span>';
+            return;
+          }
+
+          saved.forEach((item, idx) => {
+            const chip = document.createElement('div');
+            chip.className = 'saved-chip';
+            chip.title = `Fes clic per afegir ${item.name} a la tira de pictogrames`;
+
+            const img = document.createElement('img');
+            img.src = item.dataUrl;
+
+            const span = document.createElement('span');
+            span.textContent = item.name;
+
+            const btnDel = document.createElement('span');
+            btnDel.className = 'chip-del';
+            btnDel.innerHTML = '✕';
+            btnDel.title = 'Eliminar de la llista';
+            btnDel.onclick = (e) => {
+              e.stopPropagation();
+              deleteSavedPicto(idx);
+            };
+
+            chip.appendChild(img);
+            chip.appendChild(span);
+            chip.appendChild(btnDel);
+
+            chip.onclick = () => {
+              appState.cards.push({
+                token: {
+                  label: item.name,
+                  searchWord: item.name,
+                  category: item.category || 'person',
+                  isCustom: true
+                },
+                selectedPicto: {
+                  _id: 'custom_' + Date.now(),
+                  customImageUrl: item.dataUrl,
+                  keywords: [{ keyword: item.name }]
+                },
+                alternatives: []
+              });
+              renderCards();
+              closeModal();
+            };
+
+            savedPictosList.appendChild(chip);
+          });
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+
+      function deleteSavedPicto(index) {
+        try {
+          const saved = JSON.parse(localStorage.getItem('savedCustomPictos') || '[]');
+          saved.splice(index, 1);
+          localStorage.setItem('savedCustomPictos', JSON.stringify(saved));
+          renderSavedPictos();
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+
+      function clearClassroomData() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('savedCustomPictos') || '[]');
+          if (saved.length === 0) return;
+
+          if (!confirm(`Segur que vols esborrar els ${saved.length} pictogrames i fotos guardats a l'aula?\nAquesta acció eliminarà totes les dades desades en aquest navegador i no es pot desfer.`)) {
+            return;
+          }
+
+          localStorage.removeItem('savedCustomPictos');
+          renderSavedPictos();
+          if (typeof showToast === 'function') {
+            showToast('🗑️ <strong>Dades de l\'aula esborrades!</strong> Totes les fotos i pictos guardats s\'han netejat correctament.', 'info');
+          }
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+
+      return { init, openModal, closeModal };
+    })();
+
+    // Inicialització
+    function init() {
+      setupSpeechRecognition();
+      setupEventListeners();
+      CustomPictoStudio.init();
+    }
+
+    // Traducció principal amb protecció contra crides asíncrones solapades
+    async function translateInput() {
+      const thisTranslationId = ++appState.currentTranslationId;
+      const text = textInput.value.trim();
+      if (!text) {
+        renderEmpty();
+        return;
+      }
+
+      const keepFunctions = !chkKeyWordsOnly.checked;
+      const parsedTokens = CatalanNLP.parse(text, keepFunctions);
+
+      if (parsedTokens.length === 0) {
+        renderEmpty();
+        return;
+      }
+
+      pictogramStrip.className = `pictogram-strip ${fontStyleSelect.value} ${sizeSelect.value}`;
+      pictogramStrip.innerHTML = '<div class="picto-loading">Carregant pictogrames oficials d\'ARASAAC...</div>';
+
+      const newCards = [];
+
+      for (let i = 0; i < parsedTokens.length; i++) {
+        if (thisTranslationId !== appState.currentTranslationId) return; // Cancel·lar si hi ha una nova petició
+
+        const token = parsedTokens[i];
+        const res = await ArasaacClient.findBestPictogram(token);
+
+        if (thisTranslationId !== appState.currentTranslationId) return; // Cancel·lar si hi ha una nova petició
+
+        newCards.push({
+          token: token,
+          selectedPicto: res.selected,
+          alternatives: res.pictograms
+        });
+      }
+
+      if (thisTranslationId !== appState.currentTranslationId) return;
+      appState.cards = newCards;
+      renderCards();
+    }
+
+    function renderEmpty() {
+      appState.cards = [];
+      pictogramStrip.className = `pictogram-strip ${fontStyleSelect.value} ${sizeSelect.value} empty`;
+      pictogramStrip.innerHTML = 'Escriu una frase o prem el botó del micròfon per començar...';
+      pictoCount.textContent = '(0 pictogrames)';
+    }
+
+    // Renderització de targetes amb botons de reordenació i Drag & Drop
+    function renderCards() {
+      if (appState.cards.length === 0) {
+        renderEmpty();
+        return;
+      }
+
+      pictogramStrip.className = `pictogram-strip ${fontStyleSelect.value} ${sizeSelect.value}`;
+      pictogramStrip.innerHTML = '';
+
+      appState.cards.forEach((card, index) => {
+        const cardEl = document.createElement('div');
+        const fitzClass = chkFitzgerald.checked ? `fitz-${card.token.category}` : '';
+        cardEl.className = `picto-card ${fitzClass}`;
+        cardEl.setAttribute('draggable', 'true');
+        cardEl.dataset.index = index;
+
+        // Barra d'eines (Reordenar: Moure Esquerra, Moure Dreta, Canviar, Eliminar)
+        const toolsEl = document.createElement('div');
+        toolsEl.className = 'picto-tools';
+
+        const leftGroup = document.createElement('div');
+        leftGroup.className = 'tool-group';
+
+        const btnLeft = document.createElement('button');
+        btnLeft.className = 'tool-btn';
+        btnLeft.innerHTML = '◀';
+        btnLeft.title = 'Moure cap a l\'esquerra';
+        btnLeft.disabled = (index === 0);
+        btnLeft.onclick = (e) => {
+          e.stopPropagation();
+          moveCard(index, -1);
+        };
+
+        const btnRight = document.createElement('button');
+        btnRight.className = 'tool-btn';
+        btnRight.innerHTML = '▶';
+        btnRight.title = 'Moure cap a la dreta';
+        btnRight.disabled = (index === appState.cards.length - 1);
+        btnRight.onclick = (e) => {
+          e.stopPropagation();
+          moveCard(index, 1);
+        };
+
+        leftGroup.appendChild(btnLeft);
+        leftGroup.appendChild(btnRight);
+
+        const rightGroup = document.createElement('div');
+        rightGroup.className = 'tool-group';
+
+        const btnEdit = document.createElement('button');
+        btnEdit.className = 'tool-btn';
+        btnEdit.innerHTML = '✏️';
+        btnEdit.title = 'Editar el text del pictograma (formes conjugades, etc.)';
+        btnEdit.onclick = (e) => {
+          e.stopPropagation();
+          editCardText(index, label);
+        };
+
+        const btnAlt = document.createElement('button');
+        btnAlt.className = 'tool-btn';
+        btnAlt.innerHTML = '🔄';
+        btnAlt.title = 'Canviar pictograma / Veure alternatives';
+        btnAlt.onclick = (e) => {
+          e.stopPropagation();
+          openAlternativesModal(index);
+        };
+
+        const btnDel = document.createElement('button');
+        btnDel.className = 'tool-btn btn-del';
+        btnDel.innerHTML = '✕';
+        btnDel.title = 'Eliminar aquest pictograma';
+        btnDel.onclick = (e) => {
+          e.stopPropagation();
+          deleteCard(index);
+        };
+
+        rightGroup.appendChild(btnEdit);
+        rightGroup.appendChild(btnAlt);
+        rightGroup.appendChild(btnDel);
+
+        toolsEl.appendChild(leftGroup);
+        toolsEl.appendChild(rightGroup);
+
+        // Imatge
+        const imgWrapper = document.createElement('div');
+        imgWrapper.className = 'picto-img-wrapper';
+
+        if (card.selectedPicto) {
+          const img = document.createElement('img');
+          img.className = 'picto-img';
+          img.src = card.selectedPicto.customImageUrl || ArasaacClient.getImageUrl(card.selectedPicto._id, 300);
+          img.alt = card.token.label;
+          img.title = card.selectedPicto.customImageUrl ? `Picto personalitzat: ${card.token.label}` : `ID ARASAAC: ${card.selectedPicto._id} (Fes clic per canviar)`;
+          imgWrapper.appendChild(img);
+        } else {
+          const fallback = document.createElement('div');
+          fallback.className = 'picto-fallback';
+          fallback.innerHTML = `<span>❌</span><span>Sense picto</span>`;
+          imgWrapper.appendChild(fallback);
+        }
+
+        // Etiqueta de text (editable fent clic o amb el botó ✏️)
+        const label = document.createElement('div');
+        label.className = 'picto-label';
+        label.textContent = card.token.label;
+        label.title = "Fes clic per editar el text d'aquest pictograma";
+
+        cardEl.appendChild(toolsEl);
+        cardEl.appendChild(imgWrapper);
+        cardEl.appendChild(label);
+
+        // En fer clic a la imatge: obrir selector d'alternatives
+        imgWrapper.onclick = () => openAlternativesModal(index);
+        // En fer clic al text: edició directa inline
+        label.onclick = (e) => {
+          e.stopPropagation();
+          editCardText(index, label);
+        };
+
+        // Gestió de Drag & Drop
+        setupDragAndDrop(cardEl, index);
+
+        pictogramStrip.appendChild(cardEl);
+      });
+
+      pictoCount.textContent = `(${appState.cards.length} pictogrames)`;
+    }
+
+    // Edició de text de qualsevol targeta de la tira
+    function editCardText(index, labelEl) {
+      const card = appState.cards[index];
+      if (!card) return;
+
+      // Si ja hi ha un input actiu, no fer res
+      if (labelEl && labelEl.querySelector('input')) return;
+
+      const current = card.token.label || '';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = current;
+      input.className = 'picto-label-input';
+
+      labelEl.innerHTML = '';
+      labelEl.appendChild(input);
+      input.focus();
+      input.select();
+
+      let saved = false;
+      const save = () => {
+        if (saved) return;
+        saved = true;
+        const val = input.value.trim();
+        if (val) {
+          card.token.label = val;
+        }
+        renderCards();
+      };
+
+      input.onblur = save;
+      input.onkeydown = (e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') {
+          save();
+        } else if (e.key === 'Escape') {
+          saved = true;
+          renderCards();
+        }
+      };
+      input.onclick = (e) => e.stopPropagation();
+    }
+
+    // Funcions de gestió de posició de targetes
+    function moveCard(fromIndex, offset) {
+      const toIndex = fromIndex + offset;
+      if (toIndex < 0 || toIndex >= appState.cards.length) return;
+      const item = appState.cards.splice(fromIndex, 1)[0];
+      appState.cards.splice(toIndex, 0, item);
+      renderCards();
+    }
+
+    function deleteCard(index) {
+      appState.cards.splice(index, 1);
+      renderCards();
+    }
+
+    function setupDragAndDrop(el, index) {
+      el.addEventListener('dragstart', (e) => {
+        appState.draggedIndex = index;
+        el.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+
+      el.addEventListener('dragend', () => {
+        el.classList.remove('dragging');
+        document.querySelectorAll('.picto-card').forEach(c => c.classList.remove('drag-over'));
+      });
+
+      el.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        el.classList.add('drag-over');
+      });
+
+      el.addEventListener('dragleave', () => {
+        el.classList.remove('drag-over');
+      });
+
+      el.addEventListener('drop', (e) => {
+        e.preventDefault();
+        el.classList.remove('drag-over');
+        if (appState.draggedIndex === null || appState.draggedIndex === index) return;
+        const item = appState.cards.splice(appState.draggedIndex, 1)[0];
+        appState.cards.splice(index, 0, item);
+        renderCards();
+      });
+    }
+
+    // Modal d'Alternatives i Desambiguació
+    async function openAlternativesModal(index) {
+      appState.activeModalIndex = index;
+      const card = appState.cards[index];
+      // Preferim el mot original (label o cleanedWord) per permetre veure tots els homònims (ex: "seu", "fes")
+      const initialWord = (card.token.cleanedWord || card.token.label || card.token.searchWord || '').trim();
+      modalSearchInput.value = initialWord;
+      if (modalLabelInput) {
+        modalLabelInput.value = card.token.label || '';
+      }
+      alternativesModal.classList.add('active');
+
+      // Gestió de desambiguació si el mot té homònims registrats
+      const cleaned = initialWord.toLowerCase();
+      const homonyms = CatalanNLP.HOMONYMS[cleaned];
+
+      if (homonyms) {
+        modalDisambiguation.classList.add('active');
+        disambigButtons.innerHTML = '';
+        Object.keys(homonyms).forEach(key => {
+          const opt = homonyms[key];
+          const btn = document.createElement('button');
+          btn.className = 'disambig-btn';
+          btn.textContent = opt.desc || opt.label;
+          btn.onclick = async () => {
+            modalSearchInput.value = opt.search;
+            card.token.category = opt.category;
+            card.token.searchWord = opt.search;
+            if (opt.fallbackEs) card.token.fallbackEs = opt.fallbackEs;
+            await executeModalSearch();
+          };
+          disambigButtons.appendChild(btn);
+        });
+      } else {
+        modalDisambiguation.classList.remove('active');
+      }
+
+      await executeModalSearch();
+    }
+
+    function closeModal() {
+      alternativesModal.classList.remove('active');
+      appState.activeModalIndex = null;
+    }
+
+    async function executeModalSearch() {
+      const query = modalSearchInput.value.trim();
+      if (!query) return;
+
+      modalLoading.style.display = 'block';
+      alternativesGrid.innerHTML = '';
+
+      const cleanQuery = query.toLowerCase();
+      const lemma = CatalanNLP.getVerbLemma(cleanQuery);
+      const esFallback = CatalanNLP.getSpanishVerbFallback(cleanQuery) || (lemma ? CatalanNLP.getSpanishVerbFallback(lemma) : null);
+      const homonyms = CatalanNLP.HOMONYMS[cleanQuery];
+
+      const allResults = [];
+      const seenIds = new Set();
+      const addResults = (arr) => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(item => {
+          if (item && item._id && !seenIds.has(item._id)) {
+            seenIds.add(item._id);
+            allResults.push(item);
+          }
+        });
+      };
+
+      // 1. Si té homònims registrats (ex: seu -> possessiu "su" vs verb "seure"), cercar totes les accepcions
+      if (homonyms) {
+        for (const key of Object.keys(homonyms)) {
+          const opt = homonyms[key];
+          if (opt.search) {
+            const rCa = await ArasaacClient.search(opt.search, 'ca');
+            addResults(rCa);
+          }
+          if (opt.fallbackEs) {
+            const rEs = await ArasaacClient.search(opt.fallbackEs, 'es');
+            addResults(rEs);
+          }
+        }
+      }
+
+      // 2. Si és un verb conjugat o ordre d'enunciat (ex: fes -> fer, dibuixa -> dibuixar), cercar primer el verb d'acció en català
+      if (lemma && lemma !== cleanQuery) {
+        const lemmaResults = await ArasaacClient.search(lemma, 'ca');
+        addResults(lemmaResults);
+      }
+
+      // 3. Cercar la paraula tal com s'ha escrit en català
+      const caResults = await ArasaacClient.search(cleanQuery, 'ca');
+      addResults(caResults);
+
+      // 4. Si és un verb amb traducció o reforç en espanyol (ex: fer -> hacer, encerclar -> rodear, retallar -> recortar)
+      if (esFallback && esFallback !== cleanQuery) {
+        const esResults = await ArasaacClient.search(esFallback, 'es');
+        addResults(esResults);
+      }
+
+      // 5. Si té lema i encara tenim pocs resultats, provar també el lema en espanyol
+      if (lemma && allResults.length < 4) {
+        const lemmaEs = await ArasaacClient.search(lemma, 'es');
+        addResults(lemmaEs);
+      }
+
+      // 6. Cerca oberta com a xarxa de seguretat si no s'ha trobat res
+      if (allResults.length === 0) {
+        const directEs = await ArasaacClient.search(cleanQuery, 'es');
+        addResults(directEs);
+      }
+
+      modalLoading.style.display = 'none';
+      renderModalAlternatives(allResults);
+    }
+
+    function renderModalAlternatives(list) {
+      alternativesGrid.innerHTML = '';
+      if (!list || list.length === 0) {
+        alternativesGrid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 14px;">No s\'han trobat altres pictogrames oficials amb aquest mot.</p>';
+        return;
+      }
+
+      list.forEach(picto => {
+        const item = document.createElement('div');
+        item.className = 'alt-item';
+        
+        const img = document.createElement('img');
+        img.src = ArasaacClient.getImageUrl(picto._id, 300);
+        
+        const span = document.createElement('span');
+        const kw = (picto.keywords && picto.keywords[0]) ? picto.keywords[0].keyword : `#${picto._id}`;
+        span.textContent = kw;
+
+        item.appendChild(img);
+        item.appendChild(span);
+
+        item.onclick = () => {
+          if (appState.activeModalIndex !== null) {
+            const card = appState.cards[appState.activeModalIndex];
+            card.selectedPicto = picto;
+            // Si el docent ha indicat o personalitzat el text al camp de la modal, el mantenim
+            if (modalLabelInput && modalLabelInput.value.trim()) {
+              card.token.label = modalLabelInput.value.trim();
+            } else if (!card.token.label && kw && !kw.startsWith('#')) {
+              card.token.label = kw;
+            }
+            renderCards();
+            closeModal();
+          }
+        };
+
+        alternativesGrid.appendChild(item);
+      });
+    }
+
+    // Reconeixement de veu net (Web Speech API en Català sense duplicats)
+    function setupSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        btnVoice.disabled = true;
+        btnVoice.title = 'El teu navegador no suporta reconeixement de veu natiu.';
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'ca-ES';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        appState.isListening = true;
+        btnVoice.classList.add('listening');
+        voiceIcon.textContent = '⏹️';
+        voiceText.textContent = 'Escoltant...';
+      };
+
+      recognition.onresult = (event) => {
+        let finalTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          if (event.results[i].isFinal) {
+            finalTranscript += event.results[i][0].transcript;
+          }
+        }
+        if (finalTranscript.trim()) {
+          textInput.value = finalTranscript.trim();
+          translateInput();
+        }
+      };
+
+      recognition.onerror = (event) => {
+        console.warn('Error en el reconeixement de veu:', event.error);
+        if (event.error === 'not-allowed') {
+          alert("Permís de micròfon denegat. Si estàs dins d'un Google Site, fes clic a '↗️ Pantalla completa' a dalt a la dreta per activar el micròfon.");
+        }
+      };
+
+      recognition.onend = () => {
+        appState.isListening = false;
+        btnVoice.classList.remove('listening');
+        voiceIcon.textContent = '🎤';
+        voiceText.textContent = 'Parlar';
+      };
+
+      appState.speechRecognition = recognition;
+    }
+
+    function toggleVoice() {
+      if (!appState.speechRecognition) return;
+      if (appState.isListening) {
+        appState.speechRecognition.stop();
+      } else {
+        try {
+          appState.speechRecognition.start();
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    }
+
+    // Síntesi de veu (Lectura en català)
+    function speakSentence() {
+      if (!('speechSynthesis' in window)) return;
+      if (appState.cards.length === 0) return;
+
+      const words = appState.cards.map(c => c.token.label).join(' ');
+      const utterance = new SpeechSynthesisUtterance(words);
+      utterance.lang = 'ca-ES';
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // Afegir pictograma manual amb opció de posició
+    function addManualPicto() {
+      const word = prompt("Introdueix la paraula del pictograma oficial d'ARASAAC que vols afegir:");
+      if (!word || !word.trim()) return;
+
+      const cleaned = word.trim();
+      const newToken = {
+        label: cleaned,
+        searchWord: cleaned,
+        category: CatalanNLP.determineCategory(cleaned),
+        plurals: []
+      };
+
+      // Si hi ha targetes buides, l'afegim; si no, l'afegim al final i l'usuari el podrà moure amb ◀ ▶ o arrossegant
+      appState.cards.push({
+        token: newToken,
+        selectedPicto: null,
+        alternatives: []
+      });
+
+      const newIndex = appState.cards.length - 1;
+      renderCards();
+      openAlternativesModal(newIndex);
+    }
+
+    // =========================================================================
+    // 5. COPIAR I DESCARREGAR TIRA DE PICTOGRAMES COM A IMATGE (PER A FITXES)
+    // =========================================================================
+
+    // Toast de notificació
+    let toastTimer = null;
+    function showToast(message, type = 'success') {
+      if (!toastNotification) return;
+      toastNotification.className = `toast-notification ${type} show`;
+      toastNotification.innerHTML = message;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastNotification.className = 'toast-notification';
+      }, 3500);
+    }
+
+    // Carregar imatge de forma segura per a Canvas (amb suport CORS i fallback)
+    function loadCardImage(card) {
+      return new Promise((resolve) => {
+        if (!card.selectedPicto) {
+          resolve(null);
+          return;
+        }
+
+        const customUrl = card.selectedPicto.customImageUrl;
+        if (customUrl) {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = customUrl;
+          return;
+        }
+
+        const pictoId = card.selectedPicto._id;
+        const mainUrl = `https://static.arasaac.org/pictograms/${pictoId}/${pictoId}_300.png`;
+
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => {
+          // Fallback via fetch blob en cas de bloqueig de galetes o CORS en memòria cau
+          fetch(mainUrl, { mode: 'cors' })
+            .then(res => res.blob())
+            .then(blob => {
+              const objectUrl = URL.createObjectURL(blob);
+              const fallbackImg = new Image();
+              fallbackImg.onload = () => resolve(fallbackImg);
+              fallbackImg.onerror = () => resolve(null);
+              fallbackImg.src = objectUrl;
+            })
+            .catch(() => resolve(null));
+        };
+        img.src = mainUrl;
+      });
+    }
+
+    // Dibuixar un rectangle amb cantonades arrodonides al Canvas
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    // Generar un Canvas d'alta resolució (per imprimir i enganxar amb màxima nitidesa)
+    async function renderCardsToCanvas(cards) {
+      if (!cards || cards.length === 0) return null;
+
+      // Dimensions base per a cada targeta (escala 2x per alta resolució a la fitxa)
+      const scale = 2;
+      const cardW = 160 * scale;
+      const cardH = 200 * scale;
+      const imgSize = 120 * scale;
+      const gap = 14 * scale;
+      const padding = 16 * scale;
+      const radius = 12 * scale;
+      const borderWidth = 6 * scale;
+
+      const totalW = cards.length * cardW + (cards.length - 1) * gap + padding * 2;
+      const totalH = cardH + padding * 2;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = totalW;
+      canvas.height = totalH;
+      const ctx = canvas.getContext('2d');
+
+      // Fons blanc net
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, totalW, totalH);
+
+      // Colors del codi Fitzgerald CAA
+      const fitzColors = {
+        person: '#ffeb3b',
+        action: '#4caf50',
+        noun: '#ff9800',
+        adjective: '#2196f3',
+        social: '#e91e63',
+        function: '#9e9e9e'
+      };
+
+      // Carregar totes les imatges en paral·lel
+      const loadedImages = await Promise.all(cards.map(c => loadCardImage(c)));
+
+      for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
+        const img = loadedImages[i];
+        const x = padding + i * (cardW + gap);
+        const y = padding;
+
+        // Fons de la targeta
+        ctx.fillStyle = '#ffffff';
+        roundRect(ctx, x, y, cardW, cardH, radius);
+        ctx.fill();
+
+        // Marc Fitzgerald o gris neutre
+        const cat = card.token.category;
+        const borderColor = (chkFitzgerald.checked && fitzColors[cat]) ? fitzColors[cat] : '#cfd8dc';
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = borderWidth;
+        ctx.stroke();
+
+        // Ombra suau
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.06)';
+        ctx.shadowBlur = 10 * scale;
+        ctx.restore();
+
+        // Dibuixar la imatge del pictograma centrada
+        const imgX = x + (cardW - imgSize) / 2;
+        const imgY = y + 14 * scale;
+
+        if (img) {
+          ctx.drawImage(img, imgX, imgY, imgSize, imgSize);
+        } else {
+          // Icona o text si no hi ha pictograma
+          ctx.fillStyle = '#f5f5f5';
+          roundRect(ctx, imgX, imgY, imgSize, imgSize, 8 * scale);
+          ctx.fill();
+          ctx.fillStyle = '#9e9e9e';
+          ctx.font = `bold ${14 * scale}px system-ui, -apple-system, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Sense picto', imgX + imgSize / 2, imgY + imgSize / 2);
+        }
+
+        // Línia divisòria suau entre imatge i text
+        ctx.beginPath();
+        ctx.moveTo(x + 10 * scale, y + imgSize + 22 * scale);
+        ctx.lineTo(x + cardW - 10 * scale, y + imgSize + 22 * scale);
+        ctx.strokeStyle = '#eeeeee';
+        ctx.lineWidth = 1 * scale;
+        ctx.stroke();
+
+        // Text / Etiqueta de la targeta
+        let text = card.token.label || '';
+        if (fontStyleSelect.value === 'font-uppercase') {
+          text = text.toUpperCase();
+        } else if (fontStyleSelect.value === 'font-lowercase') {
+          text = text.toLowerCase();
+        }
+
+        ctx.fillStyle = '#212121';
+        ctx.font = `bold ${16 * scale}px system-ui, -apple-system, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Truncar o ajustar si el text és molt llarg
+        const maxTextW = cardW - 16 * scale;
+        let displayText = text;
+        if (ctx.measureText(displayText).width > maxTextW) {
+          ctx.font = `bold ${13 * scale}px system-ui, -apple-system, sans-serif`;
+          while (ctx.measureText(displayText).width > maxTextW && displayText.length > 3) {
+            displayText = displayText.slice(0, -1);
+          }
+          if (displayText !== text) displayText += '…';
+        }
+
+        const textY = y + imgSize + 36 * scale;
+        ctx.fillText(displayText, x + cardW / 2, textY);
+      }
+
+      return canvas;
+    }
+
+    // Copiar la tira completa com a imatge al porta-retalls
+    async function copyStripToClipboard(cards = appState.cards, btn = btnCopyStrip) {
+      if (!cards || cards.length === 0) {
+        showToast('⚠️ No hi ha cap pictograma a la tira per copiar.', 'info');
+        return;
+      }
+
+      const origText = btn ? btn.innerHTML : '';
+      if (btn) btn.innerHTML = '⏳ Preparant imatge...';
+
+      try {
+        const canvas = await renderCardsToCanvas(cards);
+        if (!canvas) throw new Error('No s\'ha pogut generar el canvas');
+
+        canvas.toBlob(async (blob) => {
+          if (!blob) {
+            showToast('⚠️ Error al generar la imatge.', 'info');
+            if (btn) btn.innerHTML = origText;
+            return;
+          }
+
+          if (navigator.clipboard && window.ClipboardItem) {
+            try {
+              await navigator.clipboard.write([
+                new ClipboardItem({ 'image/png': blob })
+              ]);
+              showToast('✅ <strong>Tira copiada!</strong> Ja la pots enganxar amb <strong>Ctrl + V</strong> a la teva fitxa (Word, Docs, Canva...)', 'success');
+              if (btn) {
+                btn.innerHTML = '✅ Copiat!';
+                setTimeout(() => { btn.innerHTML = origText; }, 2500);
+              }
+              return;
+            } catch (clipErr) {
+              console.warn('Clipboard writeImage failed, fallback to download:', clipErr);
+            }
+          }
+
+          // Fallback automàtic si el navegador no permet escriure imatges al porta-retalls
+          downloadCanvas(canvas, 'tira_enunciat.png');
+          showToast('💾 <strong>Tira descarregada en PNG!</strong> El navegador no permet copiar directament al porta-retalls; pots arrossegar la imatge a la fitxa.', 'info');
+          if (btn) btn.innerHTML = origText;
+        }, 'image/png');
+
+      } catch (err) {
+        console.error('Error al copiar la tira:', err);
+        showToast('⚠️ Error en processar els pictogrames.', 'info');
+        if (btn) btn.innerHTML = origText;
+      }
+    }
+
+    // Copiar un únic pictograma com a imatge
+    async function copySingleCardAsImage(index, btn) {
+      const card = appState.cards[index];
+      if (!card) return;
+
+      const origText = btn.innerHTML;
+      btn.innerHTML = '⏳';
+
+      try {
+        const canvas = await renderCardsToCanvas([card]);
+        if (!canvas) throw new Error('Error al generar el pictograma');
+
+        canvas.toBlob(async (blob) => {
+          if (!blob) {
+            btn.innerHTML = origText;
+            return;
+          }
+
+          if (navigator.clipboard && window.ClipboardItem) {
+            try {
+              await navigator.clipboard.write([
+                new ClipboardItem({ 'image/png': blob })
+              ]);
+              showToast(`✅ Pictograma <strong>«${card.token.label}»</strong> copiat! Enganxa'l amb Ctrl+V a la fitxa.`, 'success');
+              btn.innerHTML = '✅';
+              setTimeout(() => { btn.innerHTML = origText; }, 2000);
+              return;
+            } catch (err) {
+              console.warn(err);
+            }
+          }
+
+          downloadCanvas(canvas, `picto_${card.token.label || 'arasaac'}.png`);
+          showToast(`💾 Pictograma descarregat com a PNG.`, 'info');
+          btn.innerHTML = origText;
+        }, 'image/png');
+      } catch (e) {
+        btn.innerHTML = origText;
+      }
+    }
+
+    // Descarregar la tira com a imatge PNG directa
+    async function downloadStripAsPng() {
+      if (appState.cards.length === 0) {
+        showToast('⚠️ No hi ha cap pictograma per descarregar.', 'info');
+        return;
+      }
+
+      const origText = btnDownloadStrip.innerHTML;
+      btnDownloadStrip.innerHTML = '⏳ Baixant...';
+
+      try {
+        const canvas = await renderCardsToCanvas(appState.cards);
+        if (canvas) {
+          downloadCanvas(canvas, 'tira_enunciat_arasaac.png');
+          showToast('💾 <strong>Tira descarregada!</strong> L\'arxiu PNG és al teu ordinador per inserir a qualsevol document.', 'success');
+        }
+      } catch (e) {
+        console.error(e);
+      } finally {
+        btnDownloadStrip.innerHTML = origText;
+      }
+    }
+
+    // Funció auxiliar de descàrrega de canvas
+    function downloadCanvas(canvas, filename) {
+      const a = document.createElement('a');
+      a.download = filename;
+      a.href = canvas.toDataURL('image/png');
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // Esdeveniments
+    function setupEventListeners() {
+      btnCopyStrip.addEventListener('click', () => copyStripToClipboard(appState.cards, btnCopyStrip));
+      btnDownloadStrip.addEventListener('click', downloadStripAsPng);
+      btnTranslate.addEventListener('click', translateInput);
+      textInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') translateInput();
+      });
+
+      btnClear.addEventListener('click', () => {
+        textInput.value = '';
+        renderEmpty();
+        textInput.focus();
+      });
+
+      btnVoice.addEventListener('click', toggleVoice);
+      btnSpeak.addEventListener('click', speakSentence);
+      btnPrint.addEventListener('click', () => {
+        const phraseText = appState.cards.map(c => c.token.label).join(' ');
+        const phraseEl = document.getElementById('printPhraseText');
+        if (phraseEl) {
+          phraseEl.textContent = phraseText ? `Frase: « ${phraseText} »` : '';
+        }
+        window.print();
+      });
+      btnAddManual.addEventListener('click', addManualPicto);
+
+      btnOpenNewTab.addEventListener('click', () => {
+        window.open(window.location.href, '_blank');
+      });
+
+      // Controls d'estils
+      fontStyleSelect.addEventListener('change', () => {
+        pictogramStrip.className = `pictogram-strip ${fontStyleSelect.value} ${sizeSelect.value} ${appState.cards.length === 0 ? 'empty' : ''}`;
+      });
+
+      sizeSelect.addEventListener('change', () => {
+        pictogramStrip.className = `pictogram-strip ${fontStyleSelect.value} ${sizeSelect.value} ${appState.cards.length === 0 ? 'empty' : ''}`;
+      });
+
+      chkFitzgerald.addEventListener('change', renderCards);
+      chkKeyWordsOnly.addEventListener('change', translateInput);
+
+      // Modal
+      btnCloseModal.addEventListener('click', closeModal);
+      alternativesModal.addEventListener('click', (e) => {
+        if (e.target === alternativesModal) closeModal();
+      });
+      btnModalSearch.addEventListener('click', executeModalSearch);
+      modalSearchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') executeModalSearch();
+      });
+    }
+
+    // Inicialitzar en carregar
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+
+  <!-- Notificació flotant Toast per confirmar la còpia -->
+  <div id="toastNotification" class="toast-notification"></div>
+</body>
+</html>
